@@ -900,9 +900,568 @@ as int,
 
 
 /// @nodoc
+mixin _$StageDemonstration implements DiagnosticableTreeMixin {
+
+ int get startMeasure; int get endMeasure; double get speed; String get label;
+/// Create a copy of StageDemonstration
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$StageDemonstrationCopyWith<StageDemonstration> get copyWith => _$StageDemonstrationCopyWithImpl<StageDemonstration>(this as StageDemonstration, _$identity);
+
+  /// Serializes this StageDemonstration to a JSON map.
+  Map<String, dynamic> toJson();
+
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'StageDemonstration'))
+    ..add(DiagnosticsProperty('startMeasure', startMeasure))..add(DiagnosticsProperty('endMeasure', endMeasure))..add(DiagnosticsProperty('speed', speed))..add(DiagnosticsProperty('label', label));
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StageDemonstration&&(identical(other.startMeasure, startMeasure) || other.startMeasure == startMeasure)&&(identical(other.endMeasure, endMeasure) || other.endMeasure == endMeasure)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.label, label) || other.label == label));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,startMeasure,endMeasure,speed,label);
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  return 'StageDemonstration(startMeasure: $startMeasure, endMeasure: $endMeasure, speed: $speed, label: $label)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $StageDemonstrationCopyWith<$Res>  {
+  factory $StageDemonstrationCopyWith(StageDemonstration value, $Res Function(StageDemonstration) _then) = _$StageDemonstrationCopyWithImpl;
+@useResult
+$Res call({
+ int startMeasure, int endMeasure, double speed, String label
+});
+
+
+
+
+}
+/// @nodoc
+class _$StageDemonstrationCopyWithImpl<$Res>
+    implements $StageDemonstrationCopyWith<$Res> {
+  _$StageDemonstrationCopyWithImpl(this._self, this._then);
+
+  final StageDemonstration _self;
+  final $Res Function(StageDemonstration) _then;
+
+/// Create a copy of StageDemonstration
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? startMeasure = null,Object? endMeasure = null,Object? speed = null,Object? label = null,}) {
+  return _then(_self.copyWith(
+startMeasure: null == startMeasure ? _self.startMeasure : startMeasure // ignore: cast_nullable_to_non_nullable
+as int,endMeasure: null == endMeasure ? _self.endMeasure : endMeasure // ignore: cast_nullable_to_non_nullable
+as int,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_non_nullable
+as double,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [StageDemonstration].
+extension StageDemonstrationPatterns on StageDemonstration {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _StageDemonstration value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _StageDemonstration() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _StageDemonstration value)  $default,){
+final _that = this;
+switch (_that) {
+case _StageDemonstration():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _StageDemonstration value)?  $default,){
+final _that = this;
+switch (_that) {
+case _StageDemonstration() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int startMeasure,  int endMeasure,  double speed,  String label)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _StageDemonstration() when $default != null:
+return $default(_that.startMeasure,_that.endMeasure,_that.speed,_that.label);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int startMeasure,  int endMeasure,  double speed,  String label)  $default,) {final _that = this;
+switch (_that) {
+case _StageDemonstration():
+return $default(_that.startMeasure,_that.endMeasure,_that.speed,_that.label);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int startMeasure,  int endMeasure,  double speed,  String label)?  $default,) {final _that = this;
+switch (_that) {
+case _StageDemonstration() when $default != null:
+return $default(_that.startMeasure,_that.endMeasure,_that.speed,_that.label);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _StageDemonstration extends StageDemonstration with DiagnosticableTreeMixin {
+  const _StageDemonstration({required this.startMeasure, required this.endMeasure, this.speed = 1.0, required this.label}): super._();
+  factory _StageDemonstration.fromJson(Map<String, dynamic> json) => _$StageDemonstrationFromJson(json);
+
+@override final  int startMeasure;
+@override final  int endMeasure;
+@override@JsonKey() final  double speed;
+@override final  String label;
+
+/// Create a copy of StageDemonstration
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$StageDemonstrationCopyWith<_StageDemonstration> get copyWith => __$StageDemonstrationCopyWithImpl<_StageDemonstration>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$StageDemonstrationToJson(this, );
+}
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'StageDemonstration'))
+    ..add(DiagnosticsProperty('startMeasure', startMeasure))..add(DiagnosticsProperty('endMeasure', endMeasure))..add(DiagnosticsProperty('speed', speed))..add(DiagnosticsProperty('label', label));
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StageDemonstration&&(identical(other.startMeasure, startMeasure) || other.startMeasure == startMeasure)&&(identical(other.endMeasure, endMeasure) || other.endMeasure == endMeasure)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.label, label) || other.label == label));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,startMeasure,endMeasure,speed,label);
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  return 'StageDemonstration(startMeasure: $startMeasure, endMeasure: $endMeasure, speed: $speed, label: $label)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$StageDemonstrationCopyWith<$Res> implements $StageDemonstrationCopyWith<$Res> {
+  factory _$StageDemonstrationCopyWith(_StageDemonstration value, $Res Function(_StageDemonstration) _then) = __$StageDemonstrationCopyWithImpl;
+@override @useResult
+$Res call({
+ int startMeasure, int endMeasure, double speed, String label
+});
+
+
+
+
+}
+/// @nodoc
+class __$StageDemonstrationCopyWithImpl<$Res>
+    implements _$StageDemonstrationCopyWith<$Res> {
+  __$StageDemonstrationCopyWithImpl(this._self, this._then);
+
+  final _StageDemonstration _self;
+  final $Res Function(_StageDemonstration) _then;
+
+/// Create a copy of StageDemonstration
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? startMeasure = null,Object? endMeasure = null,Object? speed = null,Object? label = null,}) {
+  return _then(_StageDemonstration(
+startMeasure: null == startMeasure ? _self.startMeasure : startMeasure // ignore: cast_nullable_to_non_nullable
+as int,endMeasure: null == endMeasure ? _self.endMeasure : endMeasure // ignore: cast_nullable_to_non_nullable
+as int,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_non_nullable
+as double,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$StageFallback implements DiagnosticableTreeMixin {
+
+ PracticeMode get mode; double get speed; int? get startMeasure; int? get endMeasure; String get label;
+/// Create a copy of StageFallback
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$StageFallbackCopyWith<StageFallback> get copyWith => _$StageFallbackCopyWithImpl<StageFallback>(this as StageFallback, _$identity);
+
+  /// Serializes this StageFallback to a JSON map.
+  Map<String, dynamic> toJson();
+
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'StageFallback'))
+    ..add(DiagnosticsProperty('mode', mode))..add(DiagnosticsProperty('speed', speed))..add(DiagnosticsProperty('startMeasure', startMeasure))..add(DiagnosticsProperty('endMeasure', endMeasure))..add(DiagnosticsProperty('label', label));
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StageFallback&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.startMeasure, startMeasure) || other.startMeasure == startMeasure)&&(identical(other.endMeasure, endMeasure) || other.endMeasure == endMeasure)&&(identical(other.label, label) || other.label == label));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,mode,speed,startMeasure,endMeasure,label);
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  return 'StageFallback(mode: $mode, speed: $speed, startMeasure: $startMeasure, endMeasure: $endMeasure, label: $label)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $StageFallbackCopyWith<$Res>  {
+  factory $StageFallbackCopyWith(StageFallback value, $Res Function(StageFallback) _then) = _$StageFallbackCopyWithImpl;
+@useResult
+$Res call({
+ PracticeMode mode, double speed, int? startMeasure, int? endMeasure, String label
+});
+
+
+
+
+}
+/// @nodoc
+class _$StageFallbackCopyWithImpl<$Res>
+    implements $StageFallbackCopyWith<$Res> {
+  _$StageFallbackCopyWithImpl(this._self, this._then);
+
+  final StageFallback _self;
+  final $Res Function(StageFallback) _then;
+
+/// Create a copy of StageFallback
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? mode = null,Object? speed = null,Object? startMeasure = freezed,Object? endMeasure = freezed,Object? label = null,}) {
+  return _then(_self.copyWith(
+mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as PracticeMode,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_non_nullable
+as double,startMeasure: freezed == startMeasure ? _self.startMeasure : startMeasure // ignore: cast_nullable_to_non_nullable
+as int?,endMeasure: freezed == endMeasure ? _self.endMeasure : endMeasure // ignore: cast_nullable_to_non_nullable
+as int?,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [StageFallback].
+extension StageFallbackPatterns on StageFallback {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _StageFallback value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _StageFallback() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _StageFallback value)  $default,){
+final _that = this;
+switch (_that) {
+case _StageFallback():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _StageFallback value)?  $default,){
+final _that = this;
+switch (_that) {
+case _StageFallback() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PracticeMode mode,  double speed,  int? startMeasure,  int? endMeasure,  String label)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _StageFallback() when $default != null:
+return $default(_that.mode,_that.speed,_that.startMeasure,_that.endMeasure,_that.label);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PracticeMode mode,  double speed,  int? startMeasure,  int? endMeasure,  String label)  $default,) {final _that = this;
+switch (_that) {
+case _StageFallback():
+return $default(_that.mode,_that.speed,_that.startMeasure,_that.endMeasure,_that.label);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PracticeMode mode,  double speed,  int? startMeasure,  int? endMeasure,  String label)?  $default,) {final _that = this;
+switch (_that) {
+case _StageFallback() when $default != null:
+return $default(_that.mode,_that.speed,_that.startMeasure,_that.endMeasure,_that.label);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _StageFallback extends StageFallback with DiagnosticableTreeMixin {
+  const _StageFallback({required this.mode, this.speed = 0.75, this.startMeasure, this.endMeasure, required this.label}): super._();
+  factory _StageFallback.fromJson(Map<String, dynamic> json) => _$StageFallbackFromJson(json);
+
+@override final  PracticeMode mode;
+@override@JsonKey() final  double speed;
+@override final  int? startMeasure;
+@override final  int? endMeasure;
+@override final  String label;
+
+/// Create a copy of StageFallback
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$StageFallbackCopyWith<_StageFallback> get copyWith => __$StageFallbackCopyWithImpl<_StageFallback>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$StageFallbackToJson(this, );
+}
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'StageFallback'))
+    ..add(DiagnosticsProperty('mode', mode))..add(DiagnosticsProperty('speed', speed))..add(DiagnosticsProperty('startMeasure', startMeasure))..add(DiagnosticsProperty('endMeasure', endMeasure))..add(DiagnosticsProperty('label', label));
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StageFallback&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.startMeasure, startMeasure) || other.startMeasure == startMeasure)&&(identical(other.endMeasure, endMeasure) || other.endMeasure == endMeasure)&&(identical(other.label, label) || other.label == label));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,mode,speed,startMeasure,endMeasure,label);
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  return 'StageFallback(mode: $mode, speed: $speed, startMeasure: $startMeasure, endMeasure: $endMeasure, label: $label)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$StageFallbackCopyWith<$Res> implements $StageFallbackCopyWith<$Res> {
+  factory _$StageFallbackCopyWith(_StageFallback value, $Res Function(_StageFallback) _then) = __$StageFallbackCopyWithImpl;
+@override @useResult
+$Res call({
+ PracticeMode mode, double speed, int? startMeasure, int? endMeasure, String label
+});
+
+
+
+
+}
+/// @nodoc
+class __$StageFallbackCopyWithImpl<$Res>
+    implements _$StageFallbackCopyWith<$Res> {
+  __$StageFallbackCopyWithImpl(this._self, this._then);
+
+  final _StageFallback _self;
+  final $Res Function(_StageFallback) _then;
+
+/// Create a copy of StageFallback
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? mode = null,Object? speed = null,Object? startMeasure = freezed,Object? endMeasure = freezed,Object? label = null,}) {
+  return _then(_StageFallback(
+mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as PracticeMode,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_non_nullable
+as double,startMeasure: freezed == startMeasure ? _self.startMeasure : startMeasure // ignore: cast_nullable_to_non_nullable
+as int?,endMeasure: freezed == endMeasure ? _self.endMeasure : endMeasure // ignore: cast_nullable_to_non_nullable
+as int?,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$StageModel implements DiagnosticableTreeMixin {
 
- String get id; String get title; String get description; Difficulty get difficulty; LevelModel get level; int get order; List<String> get prerequisites; int get xpReward; bool get requiresMidi;
+ String get id; String get title; String get description; Difficulty get difficulty; LevelModel get level; int get order; List<String> get prerequisites; int get xpReward; bool get requiresMidi; String? get objective; StageDemonstration? get demonstration; StageFallback? get fallback;
 /// Create a copy of StageModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -916,21 +1475,21 @@ $StageModelCopyWith<StageModel> get copyWith => _$StageModelCopyWithImpl<StageMo
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'StageModel'))
-    ..add(DiagnosticsProperty('id', id))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('description', description))..add(DiagnosticsProperty('difficulty', difficulty))..add(DiagnosticsProperty('level', level))..add(DiagnosticsProperty('order', order))..add(DiagnosticsProperty('prerequisites', prerequisites))..add(DiagnosticsProperty('xpReward', xpReward))..add(DiagnosticsProperty('requiresMidi', requiresMidi));
+    ..add(DiagnosticsProperty('id', id))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('description', description))..add(DiagnosticsProperty('difficulty', difficulty))..add(DiagnosticsProperty('level', level))..add(DiagnosticsProperty('order', order))..add(DiagnosticsProperty('prerequisites', prerequisites))..add(DiagnosticsProperty('xpReward', xpReward))..add(DiagnosticsProperty('requiresMidi', requiresMidi))..add(DiagnosticsProperty('objective', objective))..add(DiagnosticsProperty('demonstration', demonstration))..add(DiagnosticsProperty('fallback', fallback));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StageModel&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.difficulty, difficulty) || other.difficulty == difficulty)&&(identical(other.level, level) || other.level == level)&&(identical(other.order, order) || other.order == order)&&const DeepCollectionEquality().equals(other.prerequisites, prerequisites)&&(identical(other.xpReward, xpReward) || other.xpReward == xpReward)&&(identical(other.requiresMidi, requiresMidi) || other.requiresMidi == requiresMidi));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StageModel&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.difficulty, difficulty) || other.difficulty == difficulty)&&(identical(other.level, level) || other.level == level)&&(identical(other.order, order) || other.order == order)&&const DeepCollectionEquality().equals(other.prerequisites, prerequisites)&&(identical(other.xpReward, xpReward) || other.xpReward == xpReward)&&(identical(other.requiresMidi, requiresMidi) || other.requiresMidi == requiresMidi)&&(identical(other.objective, objective) || other.objective == objective)&&(identical(other.demonstration, demonstration) || other.demonstration == demonstration)&&(identical(other.fallback, fallback) || other.fallback == fallback));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,description,difficulty,level,order,const DeepCollectionEquality().hash(prerequisites),xpReward,requiresMidi);
+int get hashCode => Object.hash(runtimeType,id,title,description,difficulty,level,order,const DeepCollectionEquality().hash(prerequisites),xpReward,requiresMidi,objective,demonstration,fallback);
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'StageModel(id: $id, title: $title, description: $description, difficulty: $difficulty, level: $level, order: $order, prerequisites: $prerequisites, xpReward: $xpReward, requiresMidi: $requiresMidi)';
+  return 'StageModel(id: $id, title: $title, description: $description, difficulty: $difficulty, level: $level, order: $order, prerequisites: $prerequisites, xpReward: $xpReward, requiresMidi: $requiresMidi, objective: $objective, demonstration: $demonstration, fallback: $fallback)';
 }
 
 
@@ -941,11 +1500,11 @@ abstract mixin class $StageModelCopyWith<$Res>  {
   factory $StageModelCopyWith(StageModel value, $Res Function(StageModel) _then) = _$StageModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String description, Difficulty difficulty, LevelModel level, int order, List<String> prerequisites, int xpReward, bool requiresMidi
+ String id, String title, String description, Difficulty difficulty, LevelModel level, int order, List<String> prerequisites, int xpReward, bool requiresMidi, String? objective, StageDemonstration? demonstration, StageFallback? fallback
 });
 
 
-$LevelModelCopyWith<$Res> get level;
+$LevelModelCopyWith<$Res> get level;$StageDemonstrationCopyWith<$Res>? get demonstration;$StageFallbackCopyWith<$Res>? get fallback;
 
 }
 /// @nodoc
@@ -958,7 +1517,7 @@ class _$StageModelCopyWithImpl<$Res>
 
 /// Create a copy of StageModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? difficulty = null,Object? level = null,Object? order = null,Object? prerequisites = null,Object? xpReward = null,Object? requiresMidi = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? difficulty = null,Object? level = null,Object? order = null,Object? prerequisites = null,Object? xpReward = null,Object? requiresMidi = null,Object? objective = freezed,Object? demonstration = freezed,Object? fallback = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -969,7 +1528,10 @@ as LevelModel,order: null == order ? _self.order : order // ignore: cast_nullabl
 as int,prerequisites: null == prerequisites ? _self.prerequisites : prerequisites // ignore: cast_nullable_to_non_nullable
 as List<String>,xpReward: null == xpReward ? _self.xpReward : xpReward // ignore: cast_nullable_to_non_nullable
 as int,requiresMidi: null == requiresMidi ? _self.requiresMidi : requiresMidi // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,objective: freezed == objective ? _self.objective : objective // ignore: cast_nullable_to_non_nullable
+as String?,demonstration: freezed == demonstration ? _self.demonstration : demonstration // ignore: cast_nullable_to_non_nullable
+as StageDemonstration?,fallback: freezed == fallback ? _self.fallback : fallback // ignore: cast_nullable_to_non_nullable
+as StageFallback?,
   ));
 }
 /// Create a copy of StageModel
@@ -980,6 +1542,30 @@ $LevelModelCopyWith<$Res> get level {
   
   return $LevelModelCopyWith<$Res>(_self.level, (value) {
     return _then(_self.copyWith(level: value));
+  });
+}/// Create a copy of StageModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StageDemonstrationCopyWith<$Res>? get demonstration {
+    if (_self.demonstration == null) {
+    return null;
+  }
+
+  return $StageDemonstrationCopyWith<$Res>(_self.demonstration!, (value) {
+    return _then(_self.copyWith(demonstration: value));
+  });
+}/// Create a copy of StageModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StageFallbackCopyWith<$Res>? get fallback {
+    if (_self.fallback == null) {
+    return null;
+  }
+
+  return $StageFallbackCopyWith<$Res>(_self.fallback!, (value) {
+    return _then(_self.copyWith(fallback: value));
   });
 }
 }
@@ -1060,10 +1646,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  Difficulty difficulty,  LevelModel level,  int order,  List<String> prerequisites,  int xpReward,  bool requiresMidi)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  Difficulty difficulty,  LevelModel level,  int order,  List<String> prerequisites,  int xpReward,  bool requiresMidi,  String? objective,  StageDemonstration? demonstration,  StageFallback? fallback)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StageModel() when $default != null:
-return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.level,_that.order,_that.prerequisites,_that.xpReward,_that.requiresMidi);case _:
+return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.level,_that.order,_that.prerequisites,_that.xpReward,_that.requiresMidi,_that.objective,_that.demonstration,_that.fallback);case _:
   return orElse();
 
 }
@@ -1081,10 +1667,10 @@ return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.le
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  Difficulty difficulty,  LevelModel level,  int order,  List<String> prerequisites,  int xpReward,  bool requiresMidi)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  Difficulty difficulty,  LevelModel level,  int order,  List<String> prerequisites,  int xpReward,  bool requiresMidi,  String? objective,  StageDemonstration? demonstration,  StageFallback? fallback)  $default,) {final _that = this;
 switch (_that) {
 case _StageModel():
-return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.level,_that.order,_that.prerequisites,_that.xpReward,_that.requiresMidi);}
+return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.level,_that.order,_that.prerequisites,_that.xpReward,_that.requiresMidi,_that.objective,_that.demonstration,_that.fallback);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1098,10 +1684,10 @@ return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.le
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  Difficulty difficulty,  LevelModel level,  int order,  List<String> prerequisites,  int xpReward,  bool requiresMidi)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  Difficulty difficulty,  LevelModel level,  int order,  List<String> prerequisites,  int xpReward,  bool requiresMidi,  String? objective,  StageDemonstration? demonstration,  StageFallback? fallback)?  $default,) {final _that = this;
 switch (_that) {
 case _StageModel() when $default != null:
-return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.level,_that.order,_that.prerequisites,_that.xpReward,_that.requiresMidi);case _:
+return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.level,_that.order,_that.prerequisites,_that.xpReward,_that.requiresMidi,_that.objective,_that.demonstration,_that.fallback);case _:
   return null;
 
 }
@@ -1113,7 +1699,7 @@ return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.le
 @JsonSerializable()
 
 class _StageModel with DiagnosticableTreeMixin implements StageModel {
-  const _StageModel({required this.id, required this.title, required this.description, required this.difficulty, required this.level, this.order = 0, final  List<String> prerequisites = const [], this.xpReward = 0, this.requiresMidi = false}): _prerequisites = prerequisites;
+  const _StageModel({required this.id, required this.title, required this.description, required this.difficulty, required this.level, this.order = 0, final  List<String> prerequisites = const [], this.xpReward = 0, this.requiresMidi = false, this.objective, this.demonstration, this.fallback}): _prerequisites = prerequisites;
   factory _StageModel.fromJson(Map<String, dynamic> json) => _$StageModelFromJson(json);
 
 @override final  String id;
@@ -1131,6 +1717,9 @@ class _StageModel with DiagnosticableTreeMixin implements StageModel {
 
 @override@JsonKey() final  int xpReward;
 @override@JsonKey() final  bool requiresMidi;
+@override final  String? objective;
+@override final  StageDemonstration? demonstration;
+@override final  StageFallback? fallback;
 
 /// Create a copy of StageModel
 /// with the given fields replaced by the non-null parameter values.
@@ -1146,21 +1735,21 @@ Map<String, dynamic> toJson() {
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'StageModel'))
-    ..add(DiagnosticsProperty('id', id))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('description', description))..add(DiagnosticsProperty('difficulty', difficulty))..add(DiagnosticsProperty('level', level))..add(DiagnosticsProperty('order', order))..add(DiagnosticsProperty('prerequisites', prerequisites))..add(DiagnosticsProperty('xpReward', xpReward))..add(DiagnosticsProperty('requiresMidi', requiresMidi));
+    ..add(DiagnosticsProperty('id', id))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('description', description))..add(DiagnosticsProperty('difficulty', difficulty))..add(DiagnosticsProperty('level', level))..add(DiagnosticsProperty('order', order))..add(DiagnosticsProperty('prerequisites', prerequisites))..add(DiagnosticsProperty('xpReward', xpReward))..add(DiagnosticsProperty('requiresMidi', requiresMidi))..add(DiagnosticsProperty('objective', objective))..add(DiagnosticsProperty('demonstration', demonstration))..add(DiagnosticsProperty('fallback', fallback));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StageModel&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.difficulty, difficulty) || other.difficulty == difficulty)&&(identical(other.level, level) || other.level == level)&&(identical(other.order, order) || other.order == order)&&const DeepCollectionEquality().equals(other._prerequisites, _prerequisites)&&(identical(other.xpReward, xpReward) || other.xpReward == xpReward)&&(identical(other.requiresMidi, requiresMidi) || other.requiresMidi == requiresMidi));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StageModel&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.difficulty, difficulty) || other.difficulty == difficulty)&&(identical(other.level, level) || other.level == level)&&(identical(other.order, order) || other.order == order)&&const DeepCollectionEquality().equals(other._prerequisites, _prerequisites)&&(identical(other.xpReward, xpReward) || other.xpReward == xpReward)&&(identical(other.requiresMidi, requiresMidi) || other.requiresMidi == requiresMidi)&&(identical(other.objective, objective) || other.objective == objective)&&(identical(other.demonstration, demonstration) || other.demonstration == demonstration)&&(identical(other.fallback, fallback) || other.fallback == fallback));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,description,difficulty,level,order,const DeepCollectionEquality().hash(_prerequisites),xpReward,requiresMidi);
+int get hashCode => Object.hash(runtimeType,id,title,description,difficulty,level,order,const DeepCollectionEquality().hash(_prerequisites),xpReward,requiresMidi,objective,demonstration,fallback);
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'StageModel(id: $id, title: $title, description: $description, difficulty: $difficulty, level: $level, order: $order, prerequisites: $prerequisites, xpReward: $xpReward, requiresMidi: $requiresMidi)';
+  return 'StageModel(id: $id, title: $title, description: $description, difficulty: $difficulty, level: $level, order: $order, prerequisites: $prerequisites, xpReward: $xpReward, requiresMidi: $requiresMidi, objective: $objective, demonstration: $demonstration, fallback: $fallback)';
 }
 
 
@@ -1171,11 +1760,11 @@ abstract mixin class _$StageModelCopyWith<$Res> implements $StageModelCopyWith<$
   factory _$StageModelCopyWith(_StageModel value, $Res Function(_StageModel) _then) = __$StageModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String description, Difficulty difficulty, LevelModel level, int order, List<String> prerequisites, int xpReward, bool requiresMidi
+ String id, String title, String description, Difficulty difficulty, LevelModel level, int order, List<String> prerequisites, int xpReward, bool requiresMidi, String? objective, StageDemonstration? demonstration, StageFallback? fallback
 });
 
 
-@override $LevelModelCopyWith<$Res> get level;
+@override $LevelModelCopyWith<$Res> get level;@override $StageDemonstrationCopyWith<$Res>? get demonstration;@override $StageFallbackCopyWith<$Res>? get fallback;
 
 }
 /// @nodoc
@@ -1188,7 +1777,7 @@ class __$StageModelCopyWithImpl<$Res>
 
 /// Create a copy of StageModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? difficulty = null,Object? level = null,Object? order = null,Object? prerequisites = null,Object? xpReward = null,Object? requiresMidi = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? difficulty = null,Object? level = null,Object? order = null,Object? prerequisites = null,Object? xpReward = null,Object? requiresMidi = null,Object? objective = freezed,Object? demonstration = freezed,Object? fallback = freezed,}) {
   return _then(_StageModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -1199,7 +1788,10 @@ as LevelModel,order: null == order ? _self.order : order // ignore: cast_nullabl
 as int,prerequisites: null == prerequisites ? _self._prerequisites : prerequisites // ignore: cast_nullable_to_non_nullable
 as List<String>,xpReward: null == xpReward ? _self.xpReward : xpReward // ignore: cast_nullable_to_non_nullable
 as int,requiresMidi: null == requiresMidi ? _self.requiresMidi : requiresMidi // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,objective: freezed == objective ? _self.objective : objective // ignore: cast_nullable_to_non_nullable
+as String?,demonstration: freezed == demonstration ? _self.demonstration : demonstration // ignore: cast_nullable_to_non_nullable
+as StageDemonstration?,fallback: freezed == fallback ? _self.fallback : fallback // ignore: cast_nullable_to_non_nullable
+as StageFallback?,
   ));
 }
 
@@ -1211,6 +1803,30 @@ $LevelModelCopyWith<$Res> get level {
   
   return $LevelModelCopyWith<$Res>(_self.level, (value) {
     return _then(_self.copyWith(level: value));
+  });
+}/// Create a copy of StageModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StageDemonstrationCopyWith<$Res>? get demonstration {
+    if (_self.demonstration == null) {
+    return null;
+  }
+
+  return $StageDemonstrationCopyWith<$Res>(_self.demonstration!, (value) {
+    return _then(_self.copyWith(demonstration: value));
+  });
+}/// Create a copy of StageModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StageFallbackCopyWith<$Res>? get fallback {
+    if (_self.fallback == null) {
+    return null;
+  }
+
+  return $StageFallbackCopyWith<$Res>(_self.fallback!, (value) {
+    return _then(_self.copyWith(fallback: value));
   });
 }
 }

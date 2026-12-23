@@ -136,6 +136,47 @@ sealed class LevelModel with _$LevelModel {
 /// Difficulty levels for stages
 enum Difficulty { beginner, intermediate, advanced, expert }
 
+/// Authored demonstration configuration for a stage or lesson activity.
+@freezed
+sealed class StageDemonstration with _$StageDemonstration {
+  const StageDemonstration._();
+
+  const factory StageDemonstration({
+    required int startMeasure,
+    required int endMeasure,
+    @Default(1.0) double speed,
+    required String label,
+  }) = _StageDemonstration;
+
+  factory StageDemonstration.fromJson(Map<String, dynamic> json) =>
+      _$StageDemonstrationFromJson(json);
+
+  /// 0-indexed inclusive measure range `(startMeasure, endMeasure)`.
+  (int, int) get measureRange => (startMeasure, endMeasure);
+}
+
+/// Authored fallback activity guidance when a learner needs a simpler step.
+@freezed
+sealed class StageFallback with _$StageFallback {
+  const StageFallback._();
+
+  const factory StageFallback({
+    required PracticeMode mode,
+    @Default(0.75) double speed,
+    int? startMeasure,
+    int? endMeasure,
+    required String label,
+  }) = _StageFallback;
+
+  factory StageFallback.fromJson(Map<String, dynamic> json) =>
+      _$StageFallbackFromJson(json);
+
+  /// Optional 0-indexed inclusive measure range `(startMeasure, endMeasure)`.
+  (int, int)? get measureRange => (startMeasure != null && endMeasure != null)
+      ? (startMeasure!, endMeasure!)
+      : null;
+}
+
 /// Stage metadata for the game progression
 @freezed
 sealed class StageModel with _$StageModel {
@@ -149,6 +190,9 @@ sealed class StageModel with _$StageModel {
     @Default([]) List<String> prerequisites,
     @Default(0) int xpReward,
     @Default(false) bool requiresMidi,
+    String? objective,
+    StageDemonstration? demonstration,
+    StageFallback? fallback,
   }) = _StageModel;
 
   factory StageModel.fromJson(Map<String, dynamic> json) =>

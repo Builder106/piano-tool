@@ -85,6 +85,45 @@ const _$LevelClefEnumMap = {
   LevelClef.grand: 'grand',
 };
 
+_StageDemonstration _$StageDemonstrationFromJson(Map<String, dynamic> json) =>
+    _StageDemonstration(
+      startMeasure: (json['startMeasure'] as num).toInt(),
+      endMeasure: (json['endMeasure'] as num).toInt(),
+      speed: (json['speed'] as num?)?.toDouble() ?? 1.0,
+      label: json['label'] as String,
+    );
+
+Map<String, dynamic> _$StageDemonstrationToJson(_StageDemonstration instance) =>
+    <String, dynamic>{
+      'startMeasure': instance.startMeasure,
+      'endMeasure': instance.endMeasure,
+      'speed': instance.speed,
+      'label': instance.label,
+    };
+
+_StageFallback _$StageFallbackFromJson(Map<String, dynamic> json) =>
+    _StageFallback(
+      mode: $enumDecode(_$PracticeModeEnumMap, json['mode']),
+      speed: (json['speed'] as num?)?.toDouble() ?? 0.75,
+      startMeasure: (json['startMeasure'] as num?)?.toInt(),
+      endMeasure: (json['endMeasure'] as num?)?.toInt(),
+      label: json['label'] as String,
+    );
+
+Map<String, dynamic> _$StageFallbackToJson(_StageFallback instance) =>
+    <String, dynamic>{
+      'mode': _$PracticeModeEnumMap[instance.mode]!,
+      'speed': instance.speed,
+      'startMeasure': instance.startMeasure,
+      'endMeasure': instance.endMeasure,
+      'label': instance.label,
+    };
+
+const _$PracticeModeEnumMap = {
+  PracticeMode.timed: 'timed',
+  PracticeMode.waiting: 'waiting',
+};
+
 _StageModel _$StageModelFromJson(Map<String, dynamic> json) => _StageModel(
   id: json['id'] as String,
   title: json['title'] as String,
@@ -99,6 +138,15 @@ _StageModel _$StageModelFromJson(Map<String, dynamic> json) => _StageModel(
       const [],
   xpReward: (json['xpReward'] as num?)?.toInt() ?? 0,
   requiresMidi: json['requiresMidi'] as bool? ?? false,
+  objective: json['objective'] as String?,
+  demonstration: json['demonstration'] == null
+      ? null
+      : StageDemonstration.fromJson(
+          json['demonstration'] as Map<String, dynamic>,
+        ),
+  fallback: json['fallback'] == null
+      ? null
+      : StageFallback.fromJson(json['fallback'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$StageModelToJson(_StageModel instance) =>
@@ -112,6 +160,9 @@ Map<String, dynamic> _$StageModelToJson(_StageModel instance) =>
       'prerequisites': instance.prerequisites,
       'xpReward': instance.xpReward,
       'requiresMidi': instance.requiresMidi,
+      'objective': instance.objective,
+      'demonstration': instance.demonstration,
+      'fallback': instance.fallback,
     };
 
 const _$DifficultyEnumMap = {
@@ -193,11 +244,6 @@ const _$HandSelectionEnumMap = {
   HandSelection.both: 'both',
   HandSelection.right: 'right',
   HandSelection.left: 'left',
-};
-
-const _$PracticeModeEnumMap = {
-  PracticeMode.timed: 'timed',
-  PracticeMode.waiting: 'waiting',
 };
 
 _StageProgress _$StageProgressFromJson(Map<String, dynamic> json) =>
