@@ -1506,7 +1506,7 @@ as bool,
 /// @nodoc
 mixin _$AttemptRecord implements DiagnosticableTreeMixin {
 
- String get exercise; int? get startMeasure; int? get endMeasure; HandSelection get hand; PracticeMode get mode; int get tempo; int? get targetTempo; double get speed; AttemptResult get result; DateTime get date; bool get isAssisted;
+ String get exercise; int? get startMeasure; int? get endMeasure; HandSelection get hand; PracticeMode get mode; int get tempo; int? get targetTempo; double get speed; AttemptResult get result; DateTime get date; bool get isAssisted; List<int> get missedMeasureIndices; List<int> get wrongPitchMeasureIndices;
 /// Create a copy of AttemptRecord
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1520,21 +1520,21 @@ $AttemptRecordCopyWith<AttemptRecord> get copyWith => _$AttemptRecordCopyWithImp
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'AttemptRecord'))
-    ..add(DiagnosticsProperty('exercise', exercise))..add(DiagnosticsProperty('startMeasure', startMeasure))..add(DiagnosticsProperty('endMeasure', endMeasure))..add(DiagnosticsProperty('hand', hand))..add(DiagnosticsProperty('mode', mode))..add(DiagnosticsProperty('tempo', tempo))..add(DiagnosticsProperty('targetTempo', targetTempo))..add(DiagnosticsProperty('speed', speed))..add(DiagnosticsProperty('result', result))..add(DiagnosticsProperty('date', date))..add(DiagnosticsProperty('isAssisted', isAssisted));
+    ..add(DiagnosticsProperty('exercise', exercise))..add(DiagnosticsProperty('startMeasure', startMeasure))..add(DiagnosticsProperty('endMeasure', endMeasure))..add(DiagnosticsProperty('hand', hand))..add(DiagnosticsProperty('mode', mode))..add(DiagnosticsProperty('tempo', tempo))..add(DiagnosticsProperty('targetTempo', targetTempo))..add(DiagnosticsProperty('speed', speed))..add(DiagnosticsProperty('result', result))..add(DiagnosticsProperty('date', date))..add(DiagnosticsProperty('isAssisted', isAssisted))..add(DiagnosticsProperty('missedMeasureIndices', missedMeasureIndices))..add(DiagnosticsProperty('wrongPitchMeasureIndices', wrongPitchMeasureIndices));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AttemptRecord&&(identical(other.exercise, exercise) || other.exercise == exercise)&&(identical(other.startMeasure, startMeasure) || other.startMeasure == startMeasure)&&(identical(other.endMeasure, endMeasure) || other.endMeasure == endMeasure)&&(identical(other.hand, hand) || other.hand == hand)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.tempo, tempo) || other.tempo == tempo)&&(identical(other.targetTempo, targetTempo) || other.targetTempo == targetTempo)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.result, result) || other.result == result)&&(identical(other.date, date) || other.date == date)&&(identical(other.isAssisted, isAssisted) || other.isAssisted == isAssisted));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AttemptRecord&&(identical(other.exercise, exercise) || other.exercise == exercise)&&(identical(other.startMeasure, startMeasure) || other.startMeasure == startMeasure)&&(identical(other.endMeasure, endMeasure) || other.endMeasure == endMeasure)&&(identical(other.hand, hand) || other.hand == hand)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.tempo, tempo) || other.tempo == tempo)&&(identical(other.targetTempo, targetTempo) || other.targetTempo == targetTempo)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.result, result) || other.result == result)&&(identical(other.date, date) || other.date == date)&&(identical(other.isAssisted, isAssisted) || other.isAssisted == isAssisted)&&const DeepCollectionEquality().equals(other.missedMeasureIndices, missedMeasureIndices)&&const DeepCollectionEquality().equals(other.wrongPitchMeasureIndices, wrongPitchMeasureIndices));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,exercise,startMeasure,endMeasure,hand,mode,tempo,targetTempo,speed,result,date,isAssisted);
+int get hashCode => Object.hash(runtimeType,exercise,startMeasure,endMeasure,hand,mode,tempo,targetTempo,speed,result,date,isAssisted,const DeepCollectionEquality().hash(missedMeasureIndices),const DeepCollectionEquality().hash(wrongPitchMeasureIndices));
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'AttemptRecord(exercise: $exercise, startMeasure: $startMeasure, endMeasure: $endMeasure, hand: $hand, mode: $mode, tempo: $tempo, targetTempo: $targetTempo, speed: $speed, result: $result, date: $date, isAssisted: $isAssisted)';
+  return 'AttemptRecord(exercise: $exercise, startMeasure: $startMeasure, endMeasure: $endMeasure, hand: $hand, mode: $mode, tempo: $tempo, targetTempo: $targetTempo, speed: $speed, result: $result, date: $date, isAssisted: $isAssisted, missedMeasureIndices: $missedMeasureIndices, wrongPitchMeasureIndices: $wrongPitchMeasureIndices)';
 }
 
 
@@ -1545,7 +1545,7 @@ abstract mixin class $AttemptRecordCopyWith<$Res>  {
   factory $AttemptRecordCopyWith(AttemptRecord value, $Res Function(AttemptRecord) _then) = _$AttemptRecordCopyWithImpl;
 @useResult
 $Res call({
- String exercise, int? startMeasure, int? endMeasure, HandSelection hand, PracticeMode mode, int tempo, int? targetTempo, double speed, AttemptResult result, DateTime date, bool isAssisted
+ String exercise, int? startMeasure, int? endMeasure, HandSelection hand, PracticeMode mode, int tempo, int? targetTempo, double speed, AttemptResult result, DateTime date, bool isAssisted, List<int> missedMeasureIndices, List<int> wrongPitchMeasureIndices
 });
 
 
@@ -1562,7 +1562,7 @@ class _$AttemptRecordCopyWithImpl<$Res>
 
 /// Create a copy of AttemptRecord
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? exercise = null,Object? startMeasure = freezed,Object? endMeasure = freezed,Object? hand = null,Object? mode = null,Object? tempo = null,Object? targetTempo = freezed,Object? speed = null,Object? result = null,Object? date = null,Object? isAssisted = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? exercise = null,Object? startMeasure = freezed,Object? endMeasure = freezed,Object? hand = null,Object? mode = null,Object? tempo = null,Object? targetTempo = freezed,Object? speed = null,Object? result = null,Object? date = null,Object? isAssisted = null,Object? missedMeasureIndices = null,Object? wrongPitchMeasureIndices = null,}) {
   return _then(_self.copyWith(
 exercise: null == exercise ? _self.exercise : exercise // ignore: cast_nullable_to_non_nullable
 as String,startMeasure: freezed == startMeasure ? _self.startMeasure : startMeasure // ignore: cast_nullable_to_non_nullable
@@ -1575,7 +1575,9 @@ as int?,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_n
 as double,result: null == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
 as AttemptResult,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,isAssisted: null == isAssisted ? _self.isAssisted : isAssisted // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,missedMeasureIndices: null == missedMeasureIndices ? _self.missedMeasureIndices : missedMeasureIndices // ignore: cast_nullable_to_non_nullable
+as List<int>,wrongPitchMeasureIndices: null == wrongPitchMeasureIndices ? _self.wrongPitchMeasureIndices : wrongPitchMeasureIndices // ignore: cast_nullable_to_non_nullable
+as List<int>,
   ));
 }
 /// Create a copy of AttemptRecord
@@ -1666,10 +1668,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String exercise,  int? startMeasure,  int? endMeasure,  HandSelection hand,  PracticeMode mode,  int tempo,  int? targetTempo,  double speed,  AttemptResult result,  DateTime date,  bool isAssisted)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String exercise,  int? startMeasure,  int? endMeasure,  HandSelection hand,  PracticeMode mode,  int tempo,  int? targetTempo,  double speed,  AttemptResult result,  DateTime date,  bool isAssisted,  List<int> missedMeasureIndices,  List<int> wrongPitchMeasureIndices)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AttemptRecord() when $default != null:
-return $default(_that.exercise,_that.startMeasure,_that.endMeasure,_that.hand,_that.mode,_that.tempo,_that.targetTempo,_that.speed,_that.result,_that.date,_that.isAssisted);case _:
+return $default(_that.exercise,_that.startMeasure,_that.endMeasure,_that.hand,_that.mode,_that.tempo,_that.targetTempo,_that.speed,_that.result,_that.date,_that.isAssisted,_that.missedMeasureIndices,_that.wrongPitchMeasureIndices);case _:
   return orElse();
 
 }
@@ -1687,10 +1689,10 @@ return $default(_that.exercise,_that.startMeasure,_that.endMeasure,_that.hand,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String exercise,  int? startMeasure,  int? endMeasure,  HandSelection hand,  PracticeMode mode,  int tempo,  int? targetTempo,  double speed,  AttemptResult result,  DateTime date,  bool isAssisted)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String exercise,  int? startMeasure,  int? endMeasure,  HandSelection hand,  PracticeMode mode,  int tempo,  int? targetTempo,  double speed,  AttemptResult result,  DateTime date,  bool isAssisted,  List<int> missedMeasureIndices,  List<int> wrongPitchMeasureIndices)  $default,) {final _that = this;
 switch (_that) {
 case _AttemptRecord():
-return $default(_that.exercise,_that.startMeasure,_that.endMeasure,_that.hand,_that.mode,_that.tempo,_that.targetTempo,_that.speed,_that.result,_that.date,_that.isAssisted);}
+return $default(_that.exercise,_that.startMeasure,_that.endMeasure,_that.hand,_that.mode,_that.tempo,_that.targetTempo,_that.speed,_that.result,_that.date,_that.isAssisted,_that.missedMeasureIndices,_that.wrongPitchMeasureIndices);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1704,10 +1706,10 @@ return $default(_that.exercise,_that.startMeasure,_that.endMeasure,_that.hand,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String exercise,  int? startMeasure,  int? endMeasure,  HandSelection hand,  PracticeMode mode,  int tempo,  int? targetTempo,  double speed,  AttemptResult result,  DateTime date,  bool isAssisted)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String exercise,  int? startMeasure,  int? endMeasure,  HandSelection hand,  PracticeMode mode,  int tempo,  int? targetTempo,  double speed,  AttemptResult result,  DateTime date,  bool isAssisted,  List<int> missedMeasureIndices,  List<int> wrongPitchMeasureIndices)?  $default,) {final _that = this;
 switch (_that) {
 case _AttemptRecord() when $default != null:
-return $default(_that.exercise,_that.startMeasure,_that.endMeasure,_that.hand,_that.mode,_that.tempo,_that.targetTempo,_that.speed,_that.result,_that.date,_that.isAssisted);case _:
+return $default(_that.exercise,_that.startMeasure,_that.endMeasure,_that.hand,_that.mode,_that.tempo,_that.targetTempo,_that.speed,_that.result,_that.date,_that.isAssisted,_that.missedMeasureIndices,_that.wrongPitchMeasureIndices);case _:
   return null;
 
 }
@@ -1719,7 +1721,7 @@ return $default(_that.exercise,_that.startMeasure,_that.endMeasure,_that.hand,_t
 @JsonSerializable()
 
 class _AttemptRecord extends AttemptRecord with DiagnosticableTreeMixin {
-  const _AttemptRecord({required this.exercise, this.startMeasure, this.endMeasure, this.hand = HandSelection.both, this.mode = PracticeMode.timed, required this.tempo, this.targetTempo, this.speed = 1.0, required this.result, required this.date, this.isAssisted = false}): super._();
+  const _AttemptRecord({required this.exercise, this.startMeasure, this.endMeasure, this.hand = HandSelection.both, this.mode = PracticeMode.timed, required this.tempo, this.targetTempo, this.speed = 1.0, required this.result, required this.date, this.isAssisted = false, final  List<int> missedMeasureIndices = const [], final  List<int> wrongPitchMeasureIndices = const []}): _missedMeasureIndices = missedMeasureIndices,_wrongPitchMeasureIndices = wrongPitchMeasureIndices,super._();
   factory _AttemptRecord.fromJson(Map<String, dynamic> json) => _$AttemptRecordFromJson(json);
 
 @override final  String exercise;
@@ -1733,6 +1735,20 @@ class _AttemptRecord extends AttemptRecord with DiagnosticableTreeMixin {
 @override final  AttemptResult result;
 @override final  DateTime date;
 @override@JsonKey() final  bool isAssisted;
+ final  List<int> _missedMeasureIndices;
+@override@JsonKey() List<int> get missedMeasureIndices {
+  if (_missedMeasureIndices is EqualUnmodifiableListView) return _missedMeasureIndices;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_missedMeasureIndices);
+}
+
+ final  List<int> _wrongPitchMeasureIndices;
+@override@JsonKey() List<int> get wrongPitchMeasureIndices {
+  if (_wrongPitchMeasureIndices is EqualUnmodifiableListView) return _wrongPitchMeasureIndices;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_wrongPitchMeasureIndices);
+}
+
 
 /// Create a copy of AttemptRecord
 /// with the given fields replaced by the non-null parameter values.
@@ -1748,21 +1764,21 @@ Map<String, dynamic> toJson() {
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'AttemptRecord'))
-    ..add(DiagnosticsProperty('exercise', exercise))..add(DiagnosticsProperty('startMeasure', startMeasure))..add(DiagnosticsProperty('endMeasure', endMeasure))..add(DiagnosticsProperty('hand', hand))..add(DiagnosticsProperty('mode', mode))..add(DiagnosticsProperty('tempo', tempo))..add(DiagnosticsProperty('targetTempo', targetTempo))..add(DiagnosticsProperty('speed', speed))..add(DiagnosticsProperty('result', result))..add(DiagnosticsProperty('date', date))..add(DiagnosticsProperty('isAssisted', isAssisted));
+    ..add(DiagnosticsProperty('exercise', exercise))..add(DiagnosticsProperty('startMeasure', startMeasure))..add(DiagnosticsProperty('endMeasure', endMeasure))..add(DiagnosticsProperty('hand', hand))..add(DiagnosticsProperty('mode', mode))..add(DiagnosticsProperty('tempo', tempo))..add(DiagnosticsProperty('targetTempo', targetTempo))..add(DiagnosticsProperty('speed', speed))..add(DiagnosticsProperty('result', result))..add(DiagnosticsProperty('date', date))..add(DiagnosticsProperty('isAssisted', isAssisted))..add(DiagnosticsProperty('missedMeasureIndices', missedMeasureIndices))..add(DiagnosticsProperty('wrongPitchMeasureIndices', wrongPitchMeasureIndices));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AttemptRecord&&(identical(other.exercise, exercise) || other.exercise == exercise)&&(identical(other.startMeasure, startMeasure) || other.startMeasure == startMeasure)&&(identical(other.endMeasure, endMeasure) || other.endMeasure == endMeasure)&&(identical(other.hand, hand) || other.hand == hand)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.tempo, tempo) || other.tempo == tempo)&&(identical(other.targetTempo, targetTempo) || other.targetTempo == targetTempo)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.result, result) || other.result == result)&&(identical(other.date, date) || other.date == date)&&(identical(other.isAssisted, isAssisted) || other.isAssisted == isAssisted));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AttemptRecord&&(identical(other.exercise, exercise) || other.exercise == exercise)&&(identical(other.startMeasure, startMeasure) || other.startMeasure == startMeasure)&&(identical(other.endMeasure, endMeasure) || other.endMeasure == endMeasure)&&(identical(other.hand, hand) || other.hand == hand)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.tempo, tempo) || other.tempo == tempo)&&(identical(other.targetTempo, targetTempo) || other.targetTempo == targetTempo)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.result, result) || other.result == result)&&(identical(other.date, date) || other.date == date)&&(identical(other.isAssisted, isAssisted) || other.isAssisted == isAssisted)&&const DeepCollectionEquality().equals(other._missedMeasureIndices, _missedMeasureIndices)&&const DeepCollectionEquality().equals(other._wrongPitchMeasureIndices, _wrongPitchMeasureIndices));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,exercise,startMeasure,endMeasure,hand,mode,tempo,targetTempo,speed,result,date,isAssisted);
+int get hashCode => Object.hash(runtimeType,exercise,startMeasure,endMeasure,hand,mode,tempo,targetTempo,speed,result,date,isAssisted,const DeepCollectionEquality().hash(_missedMeasureIndices),const DeepCollectionEquality().hash(_wrongPitchMeasureIndices));
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'AttemptRecord(exercise: $exercise, startMeasure: $startMeasure, endMeasure: $endMeasure, hand: $hand, mode: $mode, tempo: $tempo, targetTempo: $targetTempo, speed: $speed, result: $result, date: $date, isAssisted: $isAssisted)';
+  return 'AttemptRecord(exercise: $exercise, startMeasure: $startMeasure, endMeasure: $endMeasure, hand: $hand, mode: $mode, tempo: $tempo, targetTempo: $targetTempo, speed: $speed, result: $result, date: $date, isAssisted: $isAssisted, missedMeasureIndices: $missedMeasureIndices, wrongPitchMeasureIndices: $wrongPitchMeasureIndices)';
 }
 
 
@@ -1773,7 +1789,7 @@ abstract mixin class _$AttemptRecordCopyWith<$Res> implements $AttemptRecordCopy
   factory _$AttemptRecordCopyWith(_AttemptRecord value, $Res Function(_AttemptRecord) _then) = __$AttemptRecordCopyWithImpl;
 @override @useResult
 $Res call({
- String exercise, int? startMeasure, int? endMeasure, HandSelection hand, PracticeMode mode, int tempo, int? targetTempo, double speed, AttemptResult result, DateTime date, bool isAssisted
+ String exercise, int? startMeasure, int? endMeasure, HandSelection hand, PracticeMode mode, int tempo, int? targetTempo, double speed, AttemptResult result, DateTime date, bool isAssisted, List<int> missedMeasureIndices, List<int> wrongPitchMeasureIndices
 });
 
 
@@ -1790,7 +1806,7 @@ class __$AttemptRecordCopyWithImpl<$Res>
 
 /// Create a copy of AttemptRecord
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? exercise = null,Object? startMeasure = freezed,Object? endMeasure = freezed,Object? hand = null,Object? mode = null,Object? tempo = null,Object? targetTempo = freezed,Object? speed = null,Object? result = null,Object? date = null,Object? isAssisted = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? exercise = null,Object? startMeasure = freezed,Object? endMeasure = freezed,Object? hand = null,Object? mode = null,Object? tempo = null,Object? targetTempo = freezed,Object? speed = null,Object? result = null,Object? date = null,Object? isAssisted = null,Object? missedMeasureIndices = null,Object? wrongPitchMeasureIndices = null,}) {
   return _then(_AttemptRecord(
 exercise: null == exercise ? _self.exercise : exercise // ignore: cast_nullable_to_non_nullable
 as String,startMeasure: freezed == startMeasure ? _self.startMeasure : startMeasure // ignore: cast_nullable_to_non_nullable
@@ -1803,7 +1819,9 @@ as int?,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_n
 as double,result: null == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
 as AttemptResult,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,isAssisted: null == isAssisted ? _self.isAssisted : isAssisted // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,missedMeasureIndices: null == missedMeasureIndices ? _self._missedMeasureIndices : missedMeasureIndices // ignore: cast_nullable_to_non_nullable
+as List<int>,wrongPitchMeasureIndices: null == wrongPitchMeasureIndices ? _self._wrongPitchMeasureIndices : wrongPitchMeasureIndices // ignore: cast_nullable_to_non_nullable
+as List<int>,
   ));
 }
 

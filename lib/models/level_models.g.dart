@@ -160,6 +160,16 @@ _AttemptRecord _$AttemptRecordFromJson(Map<String, dynamic> json) =>
       result: AttemptResult.fromJson(json['result'] as Map<String, dynamic>),
       date: DateTime.parse(json['date'] as String),
       isAssisted: json['isAssisted'] as bool? ?? false,
+      missedMeasureIndices:
+          (json['missedMeasureIndices'] as List<dynamic>?)
+              ?.map((e) => (e as num).toInt())
+              .toList() ??
+          const [],
+      wrongPitchMeasureIndices:
+          (json['wrongPitchMeasureIndices'] as List<dynamic>?)
+              ?.map((e) => (e as num).toInt())
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$AttemptRecordToJson(_AttemptRecord instance) =>
@@ -175,6 +185,8 @@ Map<String, dynamic> _$AttemptRecordToJson(_AttemptRecord instance) =>
       'result': instance.result,
       'date': instance.date.toIso8601String(),
       'isAssisted': instance.isAssisted,
+      'missedMeasureIndices': instance.missedMeasureIndices,
+      'wrongPitchMeasureIndices': instance.wrongPitchMeasureIndices,
     };
 
 const _$HandSelectionEnumMap = {

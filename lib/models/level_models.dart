@@ -275,6 +275,8 @@ sealed class AttemptRecord with _$AttemptRecord {
     required AttemptResult result,
     required DateTime date,
     @Default(false) bool isAssisted,
+    @Default([]) List<int> missedMeasureIndices,
+    @Default([]) List<int> wrongPitchMeasureIndices,
   }) = _AttemptRecord;
 
   factory AttemptRecord.fromJson(Map<String, dynamic> json) =>
@@ -291,6 +293,18 @@ sealed class AttemptRecord with _$AttemptRecord {
   double get accuracy => result.accuracy;
 
   int get score => result.score;
+
+  /// Sorted distinct 0-indexed measures with missed expected notes or wrong pitches.
+  List<int> get errorMeasureIndices {
+    final combined = <int>{
+      ...missedMeasureIndices,
+      ...wrongPitchMeasureIndices,
+    }.toList()..sort();
+    return combined;
+  }
+
+  /// Whether this attempt recorded any measure-level phrase errors.
+  bool get hasPhraseErrors => errorMeasureIndices.isNotEmpty;
 
   bool get isTimedPerformance =>
       mode == PracticeMode.timed && speed >= 1.0 && !isAssisted;
