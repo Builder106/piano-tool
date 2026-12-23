@@ -82,6 +82,10 @@ sealed class LevelNote with _$LevelNote {
     /// Written alteration: -1 flat, 0 natural, 1 sharp. Null lets the
     /// staff spell black keys as sharps.
     int? alter,
+
+    /// Optional authored piano finger number (1 = thumb .. 5 = pinky).
+    /// Null when unauthored. Never infer fingering from imported pitches alone.
+    int? finger,
   }) = _LevelNote;
 
   factory LevelNote.fromJson(Map<String, dynamic> json) =>
@@ -177,6 +181,23 @@ sealed class StageFallback with _$StageFallback {
       : null;
 }
 
+/// Optional authored contextual hint metadata for a stage or lesson activity.
+///
+/// Kept nullable and strictly authored: never inferred from imported pitches.
+@freezed
+sealed class StageHint with _$StageHint {
+  const factory StageHint({
+    /// Authored hand-position guidance (for example, C five-finger position).
+    String? handPosition,
+
+    /// Optional authored explanation shown beside the score.
+    String? explanation,
+  }) = _StageHint;
+
+  factory StageHint.fromJson(Map<String, dynamic> json) =>
+      _$StageHintFromJson(json);
+}
+
 /// Stage metadata for the game progression
 @freezed
 sealed class StageModel with _$StageModel {
@@ -193,6 +214,7 @@ sealed class StageModel with _$StageModel {
     String? objective,
     StageDemonstration? demonstration,
     StageFallback? fallback,
+    StageHint? hint,
   }) = _StageModel;
 
   factory StageModel.fromJson(Map<String, dynamic> json) =>

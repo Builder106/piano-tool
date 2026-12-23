@@ -15,6 +15,7 @@ _LevelNote _$LevelNoteFromJson(Map<String, dynamic> json) => _LevelNote(
   isRest: json['isRest'] as bool? ?? false,
   voiceIndex: (json['voiceIndex'] as num?)?.toInt() ?? 0,
   alter: (json['alter'] as num?)?.toInt(),
+  finger: (json['finger'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$LevelNoteToJson(_LevelNote instance) =>
@@ -27,6 +28,7 @@ Map<String, dynamic> _$LevelNoteToJson(_LevelNote instance) =>
       'isRest': instance.isRest,
       'voiceIndex': instance.voiceIndex,
       'alter': instance.alter,
+      'finger': instance.finger,
     };
 
 _LevelMeasure _$LevelMeasureFromJson(Map<String, dynamic> json) =>
@@ -124,6 +126,17 @@ const _$PracticeModeEnumMap = {
   PracticeMode.waiting: 'waiting',
 };
 
+_StageHint _$StageHintFromJson(Map<String, dynamic> json) => _StageHint(
+  handPosition: json['handPosition'] as String?,
+  explanation: json['explanation'] as String?,
+);
+
+Map<String, dynamic> _$StageHintToJson(_StageHint instance) =>
+    <String, dynamic>{
+      'handPosition': instance.handPosition,
+      'explanation': instance.explanation,
+    };
+
 _StageModel _$StageModelFromJson(Map<String, dynamic> json) => _StageModel(
   id: json['id'] as String,
   title: json['title'] as String,
@@ -147,6 +160,9 @@ _StageModel _$StageModelFromJson(Map<String, dynamic> json) => _StageModel(
   fallback: json['fallback'] == null
       ? null
       : StageFallback.fromJson(json['fallback'] as Map<String, dynamic>),
+  hint: json['hint'] == null
+      ? null
+      : StageHint.fromJson(json['hint'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$StageModelToJson(_StageModel instance) =>
@@ -163,6 +179,7 @@ Map<String, dynamic> _$StageModelToJson(_StageModel instance) =>
       'objective': instance.objective,
       'demonstration': instance.demonstration,
       'fallback': instance.fallback,
+      'hint': instance.hint,
     };
 
 const _$DifficultyEnumMap = {

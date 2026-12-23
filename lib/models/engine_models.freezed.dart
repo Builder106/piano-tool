@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WaitingHint {
 
- double get targetBeat; List<int> get targetMidiNotes; String get hintText; List<String> get noteNames; int? get measureIndex; int? get beatIndex; int? get heardWrongMidiNote;
+ double get targetBeat; List<int> get targetMidiNotes; String get hintText; List<String> get noteNames;/// Optional authored finger numbers (1–5) aligned with [targetMidiNotes].
+/// Entries are null when not authored; never inferred from pitch alone.
+ List<int?> get targetFingers; int? get measureIndex; int? get beatIndex; int? get heardWrongMidiNote;
 /// Create a copy of WaitingHint
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +30,16 @@ $WaitingHintCopyWith<WaitingHint> get copyWith => _$WaitingHintCopyWithImpl<Wait
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WaitingHint&&(identical(other.targetBeat, targetBeat) || other.targetBeat == targetBeat)&&const DeepCollectionEquality().equals(other.targetMidiNotes, targetMidiNotes)&&(identical(other.hintText, hintText) || other.hintText == hintText)&&const DeepCollectionEquality().equals(other.noteNames, noteNames)&&(identical(other.measureIndex, measureIndex) || other.measureIndex == measureIndex)&&(identical(other.beatIndex, beatIndex) || other.beatIndex == beatIndex)&&(identical(other.heardWrongMidiNote, heardWrongMidiNote) || other.heardWrongMidiNote == heardWrongMidiNote));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WaitingHint&&(identical(other.targetBeat, targetBeat) || other.targetBeat == targetBeat)&&const DeepCollectionEquality().equals(other.targetMidiNotes, targetMidiNotes)&&(identical(other.hintText, hintText) || other.hintText == hintText)&&const DeepCollectionEquality().equals(other.noteNames, noteNames)&&const DeepCollectionEquality().equals(other.targetFingers, targetFingers)&&(identical(other.measureIndex, measureIndex) || other.measureIndex == measureIndex)&&(identical(other.beatIndex, beatIndex) || other.beatIndex == beatIndex)&&(identical(other.heardWrongMidiNote, heardWrongMidiNote) || other.heardWrongMidiNote == heardWrongMidiNote));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,targetBeat,const DeepCollectionEquality().hash(targetMidiNotes),hintText,const DeepCollectionEquality().hash(noteNames),measureIndex,beatIndex,heardWrongMidiNote);
+int get hashCode => Object.hash(runtimeType,targetBeat,const DeepCollectionEquality().hash(targetMidiNotes),hintText,const DeepCollectionEquality().hash(noteNames),const DeepCollectionEquality().hash(targetFingers),measureIndex,beatIndex,heardWrongMidiNote);
 
 @override
 String toString() {
-  return 'WaitingHint(targetBeat: $targetBeat, targetMidiNotes: $targetMidiNotes, hintText: $hintText, noteNames: $noteNames, measureIndex: $measureIndex, beatIndex: $beatIndex, heardWrongMidiNote: $heardWrongMidiNote)';
+  return 'WaitingHint(targetBeat: $targetBeat, targetMidiNotes: $targetMidiNotes, hintText: $hintText, noteNames: $noteNames, targetFingers: $targetFingers, measureIndex: $measureIndex, beatIndex: $beatIndex, heardWrongMidiNote: $heardWrongMidiNote)';
 }
 
 
@@ -48,7 +50,7 @@ abstract mixin class $WaitingHintCopyWith<$Res>  {
   factory $WaitingHintCopyWith(WaitingHint value, $Res Function(WaitingHint) _then) = _$WaitingHintCopyWithImpl;
 @useResult
 $Res call({
- double targetBeat, List<int> targetMidiNotes, String hintText, List<String> noteNames, int? measureIndex, int? beatIndex, int? heardWrongMidiNote
+ double targetBeat, List<int> targetMidiNotes, String hintText, List<String> noteNames, List<int?> targetFingers, int? measureIndex, int? beatIndex, int? heardWrongMidiNote
 });
 
 
@@ -65,13 +67,14 @@ class _$WaitingHintCopyWithImpl<$Res>
 
 /// Create a copy of WaitingHint
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? targetBeat = null,Object? targetMidiNotes = null,Object? hintText = null,Object? noteNames = null,Object? measureIndex = freezed,Object? beatIndex = freezed,Object? heardWrongMidiNote = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? targetBeat = null,Object? targetMidiNotes = null,Object? hintText = null,Object? noteNames = null,Object? targetFingers = null,Object? measureIndex = freezed,Object? beatIndex = freezed,Object? heardWrongMidiNote = freezed,}) {
   return _then(_self.copyWith(
 targetBeat: null == targetBeat ? _self.targetBeat : targetBeat // ignore: cast_nullable_to_non_nullable
 as double,targetMidiNotes: null == targetMidiNotes ? _self.targetMidiNotes : targetMidiNotes // ignore: cast_nullable_to_non_nullable
 as List<int>,hintText: null == hintText ? _self.hintText : hintText // ignore: cast_nullable_to_non_nullable
 as String,noteNames: null == noteNames ? _self.noteNames : noteNames // ignore: cast_nullable_to_non_nullable
-as List<String>,measureIndex: freezed == measureIndex ? _self.measureIndex : measureIndex // ignore: cast_nullable_to_non_nullable
+as List<String>,targetFingers: null == targetFingers ? _self.targetFingers : targetFingers // ignore: cast_nullable_to_non_nullable
+as List<int?>,measureIndex: freezed == measureIndex ? _self.measureIndex : measureIndex // ignore: cast_nullable_to_non_nullable
 as int?,beatIndex: freezed == beatIndex ? _self.beatIndex : beatIndex // ignore: cast_nullable_to_non_nullable
 as int?,heardWrongMidiNote: freezed == heardWrongMidiNote ? _self.heardWrongMidiNote : heardWrongMidiNote // ignore: cast_nullable_to_non_nullable
 as int?,
@@ -156,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double targetBeat,  List<int> targetMidiNotes,  String hintText,  List<String> noteNames,  int? measureIndex,  int? beatIndex,  int? heardWrongMidiNote)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double targetBeat,  List<int> targetMidiNotes,  String hintText,  List<String> noteNames,  List<int?> targetFingers,  int? measureIndex,  int? beatIndex,  int? heardWrongMidiNote)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WaitingHint() when $default != null:
-return $default(_that.targetBeat,_that.targetMidiNotes,_that.hintText,_that.noteNames,_that.measureIndex,_that.beatIndex,_that.heardWrongMidiNote);case _:
+return $default(_that.targetBeat,_that.targetMidiNotes,_that.hintText,_that.noteNames,_that.targetFingers,_that.measureIndex,_that.beatIndex,_that.heardWrongMidiNote);case _:
   return orElse();
 
 }
@@ -177,10 +180,10 @@ return $default(_that.targetBeat,_that.targetMidiNotes,_that.hintText,_that.note
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double targetBeat,  List<int> targetMidiNotes,  String hintText,  List<String> noteNames,  int? measureIndex,  int? beatIndex,  int? heardWrongMidiNote)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double targetBeat,  List<int> targetMidiNotes,  String hintText,  List<String> noteNames,  List<int?> targetFingers,  int? measureIndex,  int? beatIndex,  int? heardWrongMidiNote)  $default,) {final _that = this;
 switch (_that) {
 case _WaitingHint():
-return $default(_that.targetBeat,_that.targetMidiNotes,_that.hintText,_that.noteNames,_that.measureIndex,_that.beatIndex,_that.heardWrongMidiNote);}
+return $default(_that.targetBeat,_that.targetMidiNotes,_that.hintText,_that.noteNames,_that.targetFingers,_that.measureIndex,_that.beatIndex,_that.heardWrongMidiNote);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -194,10 +197,10 @@ return $default(_that.targetBeat,_that.targetMidiNotes,_that.hintText,_that.note
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double targetBeat,  List<int> targetMidiNotes,  String hintText,  List<String> noteNames,  int? measureIndex,  int? beatIndex,  int? heardWrongMidiNote)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double targetBeat,  List<int> targetMidiNotes,  String hintText,  List<String> noteNames,  List<int?> targetFingers,  int? measureIndex,  int? beatIndex,  int? heardWrongMidiNote)?  $default,) {final _that = this;
 switch (_that) {
 case _WaitingHint() when $default != null:
-return $default(_that.targetBeat,_that.targetMidiNotes,_that.hintText,_that.noteNames,_that.measureIndex,_that.beatIndex,_that.heardWrongMidiNote);case _:
+return $default(_that.targetBeat,_that.targetMidiNotes,_that.hintText,_that.noteNames,_that.targetFingers,_that.measureIndex,_that.beatIndex,_that.heardWrongMidiNote);case _:
   return null;
 
 }
@@ -209,7 +212,7 @@ return $default(_that.targetBeat,_that.targetMidiNotes,_that.hintText,_that.note
 @JsonSerializable()
 
 class _WaitingHint extends WaitingHint {
-  const _WaitingHint({required this.targetBeat, required final  List<int> targetMidiNotes, required this.hintText, final  List<String> noteNames = const [], this.measureIndex, this.beatIndex, this.heardWrongMidiNote}): _targetMidiNotes = targetMidiNotes,_noteNames = noteNames,super._();
+  const _WaitingHint({required this.targetBeat, required final  List<int> targetMidiNotes, required this.hintText, final  List<String> noteNames = const [], final  List<int?> targetFingers = const [], this.measureIndex, this.beatIndex, this.heardWrongMidiNote}): _targetMidiNotes = targetMidiNotes,_noteNames = noteNames,_targetFingers = targetFingers,super._();
   factory _WaitingHint.fromJson(Map<String, dynamic> json) => _$WaitingHintFromJson(json);
 
 @override final  double targetBeat;
@@ -226,6 +229,17 @@ class _WaitingHint extends WaitingHint {
   if (_noteNames is EqualUnmodifiableListView) return _noteNames;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_noteNames);
+}
+
+/// Optional authored finger numbers (1–5) aligned with [targetMidiNotes].
+/// Entries are null when not authored; never inferred from pitch alone.
+ final  List<int?> _targetFingers;
+/// Optional authored finger numbers (1–5) aligned with [targetMidiNotes].
+/// Entries are null when not authored; never inferred from pitch alone.
+@override@JsonKey() List<int?> get targetFingers {
+  if (_targetFingers is EqualUnmodifiableListView) return _targetFingers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_targetFingers);
 }
 
 @override final  int? measureIndex;
@@ -245,16 +259,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WaitingHint&&(identical(other.targetBeat, targetBeat) || other.targetBeat == targetBeat)&&const DeepCollectionEquality().equals(other._targetMidiNotes, _targetMidiNotes)&&(identical(other.hintText, hintText) || other.hintText == hintText)&&const DeepCollectionEquality().equals(other._noteNames, _noteNames)&&(identical(other.measureIndex, measureIndex) || other.measureIndex == measureIndex)&&(identical(other.beatIndex, beatIndex) || other.beatIndex == beatIndex)&&(identical(other.heardWrongMidiNote, heardWrongMidiNote) || other.heardWrongMidiNote == heardWrongMidiNote));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WaitingHint&&(identical(other.targetBeat, targetBeat) || other.targetBeat == targetBeat)&&const DeepCollectionEquality().equals(other._targetMidiNotes, _targetMidiNotes)&&(identical(other.hintText, hintText) || other.hintText == hintText)&&const DeepCollectionEquality().equals(other._noteNames, _noteNames)&&const DeepCollectionEquality().equals(other._targetFingers, _targetFingers)&&(identical(other.measureIndex, measureIndex) || other.measureIndex == measureIndex)&&(identical(other.beatIndex, beatIndex) || other.beatIndex == beatIndex)&&(identical(other.heardWrongMidiNote, heardWrongMidiNote) || other.heardWrongMidiNote == heardWrongMidiNote));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,targetBeat,const DeepCollectionEquality().hash(_targetMidiNotes),hintText,const DeepCollectionEquality().hash(_noteNames),measureIndex,beatIndex,heardWrongMidiNote);
+int get hashCode => Object.hash(runtimeType,targetBeat,const DeepCollectionEquality().hash(_targetMidiNotes),hintText,const DeepCollectionEquality().hash(_noteNames),const DeepCollectionEquality().hash(_targetFingers),measureIndex,beatIndex,heardWrongMidiNote);
 
 @override
 String toString() {
-  return 'WaitingHint(targetBeat: $targetBeat, targetMidiNotes: $targetMidiNotes, hintText: $hintText, noteNames: $noteNames, measureIndex: $measureIndex, beatIndex: $beatIndex, heardWrongMidiNote: $heardWrongMidiNote)';
+  return 'WaitingHint(targetBeat: $targetBeat, targetMidiNotes: $targetMidiNotes, hintText: $hintText, noteNames: $noteNames, targetFingers: $targetFingers, measureIndex: $measureIndex, beatIndex: $beatIndex, heardWrongMidiNote: $heardWrongMidiNote)';
 }
 
 
@@ -265,7 +279,7 @@ abstract mixin class _$WaitingHintCopyWith<$Res> implements $WaitingHintCopyWith
   factory _$WaitingHintCopyWith(_WaitingHint value, $Res Function(_WaitingHint) _then) = __$WaitingHintCopyWithImpl;
 @override @useResult
 $Res call({
- double targetBeat, List<int> targetMidiNotes, String hintText, List<String> noteNames, int? measureIndex, int? beatIndex, int? heardWrongMidiNote
+ double targetBeat, List<int> targetMidiNotes, String hintText, List<String> noteNames, List<int?> targetFingers, int? measureIndex, int? beatIndex, int? heardWrongMidiNote
 });
 
 
@@ -282,13 +296,14 @@ class __$WaitingHintCopyWithImpl<$Res>
 
 /// Create a copy of WaitingHint
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? targetBeat = null,Object? targetMidiNotes = null,Object? hintText = null,Object? noteNames = null,Object? measureIndex = freezed,Object? beatIndex = freezed,Object? heardWrongMidiNote = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? targetBeat = null,Object? targetMidiNotes = null,Object? hintText = null,Object? noteNames = null,Object? targetFingers = null,Object? measureIndex = freezed,Object? beatIndex = freezed,Object? heardWrongMidiNote = freezed,}) {
   return _then(_WaitingHint(
 targetBeat: null == targetBeat ? _self.targetBeat : targetBeat // ignore: cast_nullable_to_non_nullable
 as double,targetMidiNotes: null == targetMidiNotes ? _self._targetMidiNotes : targetMidiNotes // ignore: cast_nullable_to_non_nullable
 as List<int>,hintText: null == hintText ? _self.hintText : hintText // ignore: cast_nullable_to_non_nullable
 as String,noteNames: null == noteNames ? _self._noteNames : noteNames // ignore: cast_nullable_to_non_nullable
-as List<String>,measureIndex: freezed == measureIndex ? _self.measureIndex : measureIndex // ignore: cast_nullable_to_non_nullable
+as List<String>,targetFingers: null == targetFingers ? _self._targetFingers : targetFingers // ignore: cast_nullable_to_non_nullable
+as List<int?>,measureIndex: freezed == measureIndex ? _self.measureIndex : measureIndex // ignore: cast_nullable_to_non_nullable
 as int?,beatIndex: freezed == beatIndex ? _self.beatIndex : beatIndex // ignore: cast_nullable_to_non_nullable
 as int?,heardWrongMidiNote: freezed == heardWrongMidiNote ? _self.heardWrongMidiNote : heardWrongMidiNote // ignore: cast_nullable_to_non_nullable
 as int?,

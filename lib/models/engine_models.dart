@@ -50,6 +50,10 @@ sealed class WaitingHint with _$WaitingHint {
     required List<int> targetMidiNotes,
     required String hintText,
     @Default([]) List<String> noteNames,
+
+    /// Optional authored finger numbers (1–5) aligned with [targetMidiNotes].
+    /// Entries are null when not authored; never inferred from pitch alone.
+    @Default([]) List<int?> targetFingers,
     int? measureIndex,
     int? beatIndex,
     int? heardWrongMidiNote,

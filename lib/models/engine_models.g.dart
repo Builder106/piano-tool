@@ -15,6 +15,11 @@ _WaitingHint _$WaitingHintFromJson(Map<String, dynamic> json) => _WaitingHint(
   noteNames:
       (json['noteNames'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
+  targetFingers:
+      (json['targetFingers'] as List<dynamic>?)
+          ?.map((e) => (e as num?)?.toInt())
+          .toList() ??
+      const [],
   measureIndex: (json['measureIndex'] as num?)?.toInt(),
   beatIndex: (json['beatIndex'] as num?)?.toInt(),
   heardWrongMidiNote: (json['heardWrongMidiNote'] as num?)?.toInt(),
@@ -26,6 +31,7 @@ Map<String, dynamic> _$WaitingHintToJson(_WaitingHint instance) =>
       'targetMidiNotes': instance.targetMidiNotes,
       'hintText': instance.hintText,
       'noteNames': instance.noteNames,
+      'targetFingers': instance.targetFingers,
       'measureIndex': instance.measureIndex,
       'beatIndex': instance.beatIndex,
       'heardWrongMidiNote': instance.heardWrongMidiNote,
