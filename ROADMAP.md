@@ -252,9 +252,21 @@ reliability so the interaction is both expressive and accurate.
 
 ## v1.3: A small authored learning path
 
-- [ ] **Beginner method book:** Teach middle C, C-D-E, a rest, a half note,
+- [x] **Beginner method book:** Teach middle C, C-D-E, a rest, a half note,
   and a two-bar phrase before the existing melody and scale. Each activity
   gets one objective, a demonstration, and a useful fallback.
+  Implemented: `StageModel` carries optional `objective`,
+  `StageDemonstration`, and `StageFallback` metadata (backward-compatible
+  with legacy JSON). `LevelRepository` authors five sequential beginner
+  activities (`stage_beginner_middle_c`, `stage_beginner_cde`,
+  `stage_beginner_rest`, `stage_beginner_half_note`, and
+  `stage_beginner_two_bar_phrase`) ahead of `stage_1` (`C Major Scale`),
+  `stage_2` (`Ode to Joy`), and `stage_3` (`Mixed Rhythms`), keeping existing
+  stage IDs and saved progress keys intact. `StageController` adds
+  `currentStage`, `demonstrateActivity()` (with speed restoration via
+  `demonstratePhrase(speed: ...)`), and reversible `applyStageFallback()`.
+  Visual presentation of objectives, demos, and fallbacks remains deferred
+  for human UI review.
 - [ ] **Lessons inside the books:** Show the next activity and a short
   contents list with completed and available entries. Reuse existing stages
   and prerequisites before adding a more general lesson-step model.

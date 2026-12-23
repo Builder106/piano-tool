@@ -4,6 +4,14 @@ dev log of architecture decisions, audio/MIDI bugs, and UI overhauls on piano-to
 
 ## 2026-12-23
 
+### beginner method book stages & lesson metadata
+
+extended `StageModel` with optional `objective`, `StageDemonstration`, and `StageFallback` fields (keeping legacy JSON decoding clean with nulls) so each lesson activity can carry one focus, a demo range/speed, and a practical fallback without introducing a separate lesson-step model.
+
+authored five sequential beginner activities in `LevelRepository` before `stage_1` (`C Major Scale`), `stage_2` (`Ode to Joy`), and `stage_3` (`Mixed Rhythms`): `stage_beginner_middle_c`, `stage_beginner_cde`, `stage_beginner_rest`, `stage_beginner_half_note`, and `stage_beginner_two_bar_phrase`. kept the existing `stage_1`–`stage_3` and `level_1`–`level_3` IDs intact so stored `ProgressRepository` keys and deep links don't break, chaining `stage_1.prerequisites` behind `stage_beginner_two_bar_phrase`.
+
+added `currentStage`, `demonstrateActivity()` (restoring pre-demo speed cleanly on stop/complete via `demonstratePhrase(speed: ...)`), and reversible `applyStageFallback()` on `StageController` (restoring speed, loop range, and practice mode through `revertAssistance()`). left UI screens untouched for human review.
+
 ### continue suggestion engine & phrase error persistence
 
 persisted `missedMeasureIndices` and `wrongPitchMeasureIndices` (defaulting to `[]` for legacy records) on `AttemptRecord` and forwarded them from `StageController` into `ProgressRepository` so coaching can reason across recent attempts rather than only the run that just ended.
