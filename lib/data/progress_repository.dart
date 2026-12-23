@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:riverpod/riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../engine/book_contents.dart';
 import '../engine/continue_suggestion.dart';
 import '../models/level_models.dart';
 import 'level_repository.dart';
@@ -71,6 +72,37 @@ final continueSuggestionProvider = FutureProvider.autoDispose
         allStages: repository.getAllStages(),
         allProgress: allProgress,
       );
+    });
+
+final allBookContentsProvider = FutureProvider.autoDispose<List<BookContents>>((
+  ref,
+) async {
+  final repository = await ref.watch(levelRepositoryProvider.future);
+  final allProgress = await ref.watch(stageProgressProvider.future);
+  return BookContentsEvaluator.evaluateAll(
+    stages: repository.getAllStages(),
+    progress: allProgress,
+    isImported: (stage) => repository.isImportedLevel(stage.level.id),
+  );
+});
+
+final bookContentsProvider = FutureProvider.autoDispose
+    .family<BookContents?, String>((ref, bookId) async {
+      final books = await ref.watch(allBookContentsProvider.future);
+      for (final book in books) {
+        if (book.book.id == bookId) return book;
+      }
+      return null;
+    });
+
+final currentBookNextActivityProvider =
+    FutureProvider.autoDispose<BookLessonEntry?>((ref) async {
+      final books = await ref.watch(allBookContentsProvider.future);
+      for (final book in books) {
+        final next = book.nextActivity;
+        if (next != null) return next;
+      }
+      return null;
     });
 
 /// Per-stage bests, stored on device. No accounts and no network.
