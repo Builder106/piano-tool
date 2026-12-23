@@ -4,7 +4,7 @@ import 'package:piano_tool/engine/stage_engine.dart';
 
 void main() {
   StageEngine engineForStage1() =>
-      StageEngine(level: LevelRepository().getAllStages().first.level);
+      StageEngine(level: LevelRepository().getStage('stage_1')!.level);
 
   test('playback speed defaults to 1.0', () {
     final e = engineForStage1();

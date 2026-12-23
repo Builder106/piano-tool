@@ -21,12 +21,23 @@ PitchEvent _heard(int midi, {bool struck = false}) => PitchEvent(
 );
 
 void main() {
-  final stages = LevelRepository().getAllStages();
+  final repository = LevelRepository();
 
   test('a piece asks for its first three different notes', () {
-    expect(notesToFind(stages[0].level), [60, 62, 64]);
-    expect(notesToFind(stages[1].level), [64, 65, 67]);
-    expect(notesToFind(stages[0].level, count: 2), [60, 62]);
+    expect(notesToFind(repository.getStage('stage_beginner_middle_c')!.level), [
+      60,
+    ]);
+    expect(notesToFind(repository.getStage('stage_beginner_cde')!.level), [
+      60,
+      62,
+      64,
+    ]);
+    expect(notesToFind(repository.getStage('stage_1')!.level), [60, 62, 64]);
+    expect(notesToFind(repository.getStage('stage_2')!.level), [64, 65, 67]);
+    expect(notesToFind(repository.getStage('stage_1')!.level, count: 2), [
+      60,
+      62,
+    ]);
   });
 
   test('notes are listed in plain words', () {

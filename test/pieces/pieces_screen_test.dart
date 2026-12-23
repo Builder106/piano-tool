@@ -51,13 +51,20 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pump();
 
-    expect(find.text('C Major Scale'), findsOne);
-    expect(find.text('My tune'), findsOne);
-    expect(find.text('Remove'), findsOne, reason: 'only the added piece');
+    expect(find.text('Middle C'), findsOne);
     expect(find.text('Add your own piece'), findsNothing);
 
-    await tester.tap(find.text('C Major Scale'));
-    expect(opened?.stage.title, 'C Major Scale');
+    await tester.tap(find.text('Middle C'));
+    expect(opened?.stage.title, 'Middle C');
+
+    await tester.scrollUntilVisible(
+      find.text('My tune'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump();
+    expect(find.text('My tune'), findsOne);
+    expect(find.text('Remove'), findsOne, reason: 'only the added piece');
 
     await tester.tap(find.text('Remove'));
     await tester.pump();
@@ -66,8 +73,18 @@ void main() {
     await tester.pump();
     expect(find.text('My tune'), findsOne);
 
+    await tester.scrollUntilVisible(
+      find.text('Remove'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Remove'));
     await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('Remove').last,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Remove').last);
     for (var i = 0; i < 4; i++) {
       await tester.runAsync(

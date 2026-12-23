@@ -21,6 +21,351 @@ class LevelRepository {
 
   /// Load built-in levels as fallback
   void _loadBuiltInLevels() {
+    // Beginner method book 1: Middle C
+    final middleC = LevelModel(
+      id: 'level_beginner_middle_c',
+      title: 'Middle C',
+      description: 'Find and play middle C in steady quarter notes',
+      tempo: 60,
+      beatsPerMeasure: 4,
+      totalMeasures: 1,
+      measures: [
+        LevelMeasure(
+          index: 0,
+          startBeat: 0,
+          beatsPerMeasure: 4,
+          notes: [
+            LevelNote(
+              midiNote: 60,
+              startBeat: 0,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 0,
+            ), // C4
+            LevelNote(
+              midiNote: 60,
+              startBeat: 1,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 1,
+            ), // C4
+            LevelNote(
+              midiNote: 60,
+              startBeat: 2,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 2,
+            ), // C4
+            LevelNote(
+              midiNote: 60,
+              startBeat: 3,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 3,
+            ), // C4
+          ],
+        ),
+      ],
+    );
+
+    // Beginner method book 2: C-D-E
+    final cde = LevelModel(
+      id: 'level_beginner_cde',
+      title: 'C, D and E',
+      description: 'Step up and down between middle C, D4, and E4',
+      tempo: 64,
+      beatsPerMeasure: 4,
+      totalMeasures: 2,
+      measures: [
+        LevelMeasure(
+          index: 0,
+          startBeat: 0,
+          beatsPerMeasure: 4,
+          notes: [
+            LevelNote(
+              midiNote: 60,
+              startBeat: 0,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 0,
+            ), // C4
+            LevelNote(
+              midiNote: 62,
+              startBeat: 1,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 1,
+            ), // D4
+            LevelNote(
+              midiNote: 64,
+              startBeat: 2,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 2,
+            ), // E4
+            LevelNote(
+              midiNote: 62,
+              startBeat: 3,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 3,
+            ), // D4
+          ],
+        ),
+        LevelMeasure(
+          index: 1,
+          startBeat: 4,
+          beatsPerMeasure: 4,
+          notes: [
+            LevelNote(
+              midiNote: 60,
+              startBeat: 4,
+              durationBeats: 1,
+              measureIndex: 1,
+              beatIndex: 0,
+            ), // C4
+            LevelNote(
+              midiNote: 62,
+              startBeat: 5,
+              durationBeats: 1,
+              measureIndex: 1,
+              beatIndex: 1,
+            ), // D4
+            LevelNote(
+              midiNote: 64,
+              startBeat: 6,
+              durationBeats: 1,
+              measureIndex: 1,
+              beatIndex: 2,
+            ), // E4
+            LevelNote(
+              midiNote: 60,
+              startBeat: 7,
+              durationBeats: 1,
+              measureIndex: 1,
+              beatIndex: 3,
+            ), // C4
+          ],
+        ),
+      ],
+    );
+
+    // Beginner method book 3: Quarter Rests
+    final quarterRests = LevelModel(
+      id: 'level_beginner_rest',
+      title: 'Quarter Rests',
+      description: 'Leave silence on the rest beats and re-enter cleanly',
+      tempo: 64,
+      beatsPerMeasure: 4,
+      totalMeasures: 2,
+      measures: [
+        LevelMeasure(
+          index: 0,
+          startBeat: 0,
+          beatsPerMeasure: 4,
+          notes: [
+            LevelNote(
+              midiNote: 60,
+              startBeat: 0,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 0,
+            ), // C4
+            LevelNote(
+              midiNote: 0,
+              startBeat: 1,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 1,
+              isRest: true,
+            ), // quarter rest
+            LevelNote(
+              midiNote: 62,
+              startBeat: 2,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 2,
+            ), // D4
+            LevelNote(
+              midiNote: 0,
+              startBeat: 3,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 3,
+              isRest: true,
+            ), // quarter rest
+          ],
+        ),
+        LevelMeasure(
+          index: 1,
+          startBeat: 4,
+          beatsPerMeasure: 4,
+          notes: [
+            LevelNote(
+              midiNote: 64,
+              startBeat: 4,
+              durationBeats: 1,
+              measureIndex: 1,
+              beatIndex: 0,
+            ), // E4
+            LevelNote(
+              midiNote: 62,
+              startBeat: 5,
+              durationBeats: 1,
+              measureIndex: 1,
+              beatIndex: 1,
+            ), // D4
+            LevelNote(
+              midiNote: 60,
+              startBeat: 6,
+              durationBeats: 1,
+              measureIndex: 1,
+              beatIndex: 2,
+            ), // C4
+            LevelNote(
+              midiNote: 0,
+              startBeat: 7,
+              durationBeats: 1,
+              measureIndex: 1,
+              beatIndex: 3,
+              isRest: true,
+            ), // quarter rest
+          ],
+        ),
+      ],
+    );
+
+    // Beginner method book 4: Half Notes
+    final halfNotes = LevelModel(
+      id: 'level_beginner_half_note',
+      title: 'Half Notes',
+      description: 'Hold each note for two full beats before moving on',
+      tempo: 68,
+      beatsPerMeasure: 4,
+      totalMeasures: 2,
+      measures: [
+        LevelMeasure(
+          index: 0,
+          startBeat: 0,
+          beatsPerMeasure: 4,
+          notes: [
+            LevelNote(
+              midiNote: 60,
+              startBeat: 0,
+              durationBeats: 2,
+              measureIndex: 0,
+              beatIndex: 0,
+            ), // C4 half
+            LevelNote(
+              midiNote: 62,
+              startBeat: 2,
+              durationBeats: 2,
+              measureIndex: 0,
+              beatIndex: 2,
+            ), // D4 half
+          ],
+        ),
+        LevelMeasure(
+          index: 1,
+          startBeat: 4,
+          beatsPerMeasure: 4,
+          notes: [
+            LevelNote(
+              midiNote: 64,
+              startBeat: 4,
+              durationBeats: 2,
+              measureIndex: 1,
+              beatIndex: 0,
+            ), // E4 half
+            LevelNote(
+              midiNote: 60,
+              startBeat: 6,
+              durationBeats: 2,
+              measureIndex: 1,
+              beatIndex: 2,
+            ), // C4 half
+          ],
+        ),
+      ],
+    );
+
+    // Beginner method book 5: Two-Bar Phrase
+    final twoBarPhrase = LevelModel(
+      id: 'level_beginner_two_bar_phrase',
+      title: 'Two-Bar Phrase',
+      description:
+          'Combine C-D-E, a rest, and a half note in a short two-bar phrase',
+      tempo: 72,
+      beatsPerMeasure: 4,
+      totalMeasures: 2,
+      measures: [
+        LevelMeasure(
+          index: 0,
+          startBeat: 0,
+          beatsPerMeasure: 4,
+          notes: [
+            LevelNote(
+              midiNote: 60,
+              startBeat: 0,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 0,
+            ), // C4
+            LevelNote(
+              midiNote: 62,
+              startBeat: 1,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 1,
+            ), // D4
+            LevelNote(
+              midiNote: 64,
+              startBeat: 2,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 2,
+            ), // E4
+            LevelNote(
+              midiNote: 0,
+              startBeat: 3,
+              durationBeats: 1,
+              measureIndex: 0,
+              beatIndex: 3,
+              isRest: true,
+            ), // quarter rest
+          ],
+        ),
+        LevelMeasure(
+          index: 1,
+          startBeat: 4,
+          beatsPerMeasure: 4,
+          notes: [
+            LevelNote(
+              midiNote: 62,
+              startBeat: 4,
+              durationBeats: 1,
+              measureIndex: 1,
+              beatIndex: 0,
+            ), // D4
+            LevelNote(
+              midiNote: 64,
+              startBeat: 5,
+              durationBeats: 1,
+              measureIndex: 1,
+              beatIndex: 1,
+            ), // E4
+            LevelNote(
+              midiNote: 60,
+              startBeat: 6,
+              durationBeats: 2,
+              measureIndex: 1,
+              beatIndex: 2,
+            ), // C4 half
+          ],
+        ),
+      ],
+    );
+
     // Level 1: Simple C Major Scale
     final level1 = LevelModel(
       id: 'level_1',
@@ -463,18 +808,153 @@ class LevelRepository {
       ],
     );
 
+    _levels[middleC.id] = middleC;
+    _levels[cde.id] = cde;
+    _levels[quarterRests.id] = quarterRests;
+    _levels[halfNotes.id] = halfNotes;
+    _levels[twoBarPhrase.id] = twoBarPhrase;
     _levels[level1.id] = level1;
     _levels[level2.id] = level2;
     _levels[level3.id] = level3;
 
-    // Create stages
+    // Create beginner method book stages before the existing scale and melody
+    _stages['stage_beginner_middle_c'] = StageModel(
+      id: 'stage_beginner_middle_c',
+      title: 'Middle C',
+      description: 'Find and play middle C in steady quarter notes',
+      difficulty: Difficulty.beginner,
+      level: middleC,
+      order: 1,
+      xpReward: 25,
+      objective: 'Find middle C (C4) and play four steady quarter notes.',
+      demonstration: const StageDemonstration(
+        startMeasure: 0,
+        endMeasure: 0,
+        speed: 1.0,
+        label: 'Listen to middle C on four steady beats.',
+      ),
+      fallback: const StageFallback(
+        mode: PracticeMode.waiting,
+        speed: 0.75,
+        startMeasure: 0,
+        endMeasure: 0,
+        label: 'Switch to Learn notes mode to find C4 without the timer.',
+      ),
+    );
+
+    _stages['stage_beginner_cde'] = StageModel(
+      id: 'stage_beginner_cde',
+      title: 'C, D and E',
+      description: 'Step up and down between middle C, D4, and E4',
+      difficulty: Difficulty.beginner,
+      level: cde,
+      order: 2,
+      prerequisites: ['stage_beginner_middle_c'],
+      xpReward: 35,
+      objective: 'Step smoothly between C4, D4, and E4 using quarter notes.',
+      demonstration: const StageDemonstration(
+        startMeasure: 0,
+        endMeasure: 1,
+        speed: 1.0,
+        label: 'Listen to the C-D-E step pattern before playing.',
+      ),
+      fallback: const StageFallback(
+        mode: PracticeMode.waiting,
+        speed: 0.75,
+        startMeasure: 0,
+        endMeasure: 0,
+        label: 'Practise bar 1 in Learn notes mode to find C, D, and E.',
+      ),
+    );
+
+    _stages['stage_beginner_rest'] = StageModel(
+      id: 'stage_beginner_rest',
+      title: 'Quarter Rests',
+      description: 'Leave silence on the rest beats and re-enter cleanly',
+      difficulty: Difficulty.beginner,
+      level: quarterRests,
+      order: 3,
+      prerequisites: ['stage_beginner_cde'],
+      xpReward: 40,
+      objective:
+          'Leave silence through each quarter rest and enter cleanly on the next note.',
+      demonstration: const StageDemonstration(
+        startMeasure: 0,
+        endMeasure: 1,
+        speed: 1.0,
+        label: 'Hear where the silence falls on each rest beat.',
+      ),
+      fallback: const StageFallback(
+        mode: PracticeMode.timed,
+        speed: 0.75,
+        startMeasure: 0,
+        endMeasure: 0,
+        label: 'Slow bar 1 to 75% speed and count aloud through each rest.',
+      ),
+    );
+
+    _stages['stage_beginner_half_note'] = StageModel(
+      id: 'stage_beginner_half_note',
+      title: 'Half Notes',
+      description: 'Hold each note for two full beats before moving on',
+      difficulty: Difficulty.beginner,
+      level: halfNotes,
+      order: 4,
+      prerequisites: ['stage_beginner_rest'],
+      xpReward: 45,
+      objective:
+          'Hold each half note for two full beats before moving to the next key.',
+      demonstration: const StageDemonstration(
+        startMeasure: 0,
+        endMeasure: 1,
+        speed: 1.0,
+        label: 'Listen for each note ringing across two full beats.',
+      ),
+      fallback: const StageFallback(
+        mode: PracticeMode.timed,
+        speed: 0.75,
+        startMeasure: 0,
+        endMeasure: 0,
+        label: 'Slow bar 1 to 75% speed and count 1-2, 3-4 aloud.',
+      ),
+    );
+
+    _stages['stage_beginner_two_bar_phrase'] = StageModel(
+      id: 'stage_beginner_two_bar_phrase',
+      title: 'Two-Bar Phrase',
+      description:
+          'Combine C-D-E, a rest, and a half note in a short two-bar phrase',
+      difficulty: Difficulty.beginner,
+      level: twoBarPhrase,
+      order: 5,
+      prerequisites: ['stage_beginner_half_note'],
+      xpReward: 60,
+      objective:
+          'Combine C-D-E, a quarter rest, and a closing half note across two steady bars.',
+      demonstration: const StageDemonstration(
+        startMeasure: 0,
+        endMeasure: 1,
+        speed: 1.0,
+        label: 'Listen to the complete two-bar phrase from start to finish.',
+      ),
+      fallback: const StageFallback(
+        mode: PracticeMode.timed,
+        speed: 0.75,
+        startMeasure: 0,
+        endMeasure: 0,
+        label: 'Loop bar 1 at 75% speed before joining both bars together.',
+      ),
+    );
+
+    // Existing repertoire stages follow the beginner method book
     _stages['stage_1'] = StageModel(
       id: 'stage_1',
       title: 'C Major Scale',
       description: 'Learn the C major scale with quarter notes',
       difficulty: Difficulty.beginner,
       level: level1,
-      order: 1,
+      order: 6,
+      prerequisites: ['stage_beginner_two_bar_phrase'],
       xpReward: 100,
     );
 
@@ -484,7 +964,7 @@ class LevelRepository {
       description: 'Play the famous melody with half and quarter notes',
       difficulty: Difficulty.beginner,
       level: level2,
-      order: 2,
+      order: 7,
       prerequisites: ['stage_1'],
       xpReward: 150,
     );
@@ -495,7 +975,7 @@ class LevelRepository {
       description: 'Practice quarter, half, and eighth notes',
       difficulty: Difficulty.intermediate,
       level: level3,
-      order: 3,
+      order: 8,
       prerequisites: ['stage_2'],
       xpReward: 200,
     );
@@ -523,7 +1003,7 @@ class LevelRepository {
     _levels[level.id] = level;
     // Create a stage wrapper for the imported level
     final importedStagesCount = _importedStages.length;
-    final order = 100 + importedStagesCount; // After built-in stages (1-3)
+    final order = 100 + importedStagesCount; // After built-in stages (1-8)
     _importedStages[level.id] = StageModel(
       id: 'imported_${level.id}',
       title: level.title,

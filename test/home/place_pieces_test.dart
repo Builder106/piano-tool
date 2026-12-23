@@ -12,14 +12,20 @@ void main() {
       PieceState.next,
       PieceState.locked,
       PieceState.locked,
+      PieceState.locked,
+      PieceState.locked,
+      PieceState.locked,
+      PieceState.locked,
+      PieceState.locked,
     ]);
-    expect(pieces[1].status, 'After C Major Scale');
+    expect(pieces[0].stage.id, 'stage_beginner_middle_c');
+    expect(pieces[1].status, 'After Middle C');
   });
 
   test('a cleared piece is learned and the following one is next', () {
     final pieces = placePieces(stages, const {
-      'stage_1': StageProgress(
-        stageId: 'stage_1',
+      'stage_beginner_middle_c': StageProgress(
+        stageId: 'stage_beginner_middle_c',
         bestAccuracy: 0.96,
         completed: true,
       ),
@@ -27,6 +33,6 @@ void main() {
     expect(pieces[0].state, PieceState.learned);
     expect(pieces[0].status, 'Learned. Best 96%');
     expect(pieces[1].state, PieceState.next);
-    expect(pieces[2].status, 'After Ode to Joy');
+    expect(pieces[2].status, 'After C, D and E');
   });
 }
