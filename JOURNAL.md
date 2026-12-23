@@ -4,6 +4,14 @@ dev log of architecture decisions, audio/MIDI bugs, and UI overhauls on piano-to
 
 ## 2026-12-23
 
+### contextual hints and fingering (domain layer)
+
+added optional `finger` (1–5) on `LevelNote`, `StageHint` (`handPosition`, `explanation`) on `StageModel`, and `targetFingers` on `WaitingHint` (leaving `hintText` untouched and keeping legacy JSON decoding clean with nulls).
+
+added `ContextualHintsEvaluator` (`lib/engine/contextual_hints.dart`) to gate authored hints behind visibility and hand selection while strictly refusing to infer fingering for imported pieces or rests. authored standard right-hand fingerings and guidance on the five beginner stages, `stage_1` (`C Major Scale`), and `stage_2` (`Ode to Joy`), while keeping `stage_3` (`Mixed Rhythms`) guidance-only so fingering stays genuinely optional.
+
+persisted `AppSettings.showContextualHints` in `SettingsRepository` and wired `contextualHintsProvider` / `stageContextualHintsVisibleProvider` on `StageController`, syncing live with `settingsProvider`. left score/UI rendering untouched for human review.
+
 ### lessons inside the books (domain layer)
 
 added `BookContentsEvaluator`, `BookDefinition`, `BookLessonEntry`, and `BookContents` (`lib/engine/book_contents.dart`) to expose a book's `nextActivity` and a bounded `shortContents()` list with completed and available entries while keeping imported pieces separate in `Your Pieces`. deliberately reused existing `StageModel` IDs and `prerequisites` (resolving cross-book prerequisites like `stage_1` -> `stage_beginner_two_bar_phrase` across the full stage list) instead of introducing a separate lesson-step model.

@@ -282,10 +282,24 @@ reliability so the interaction is both expressive and accurate.
   `currentBookNextActivityProvider`) expose the contents from
   `progress_repository.dart`. Visual rendering inside the book views remains
   deferred for human UI review.
-- [ ] **Contextual hints and fingering:** Provide optional authored finger
+- [x] **Contextual hints and fingering:** Provide optional authored finger
   numbers, hand-position guidance, and an explanation beside the score.
   Let learners hide hints as they progress. Do not infer correct fingering
   from imported pitches alone.
+  Implemented: `LevelNote.finger` (optional 1–5), `StageHint` (`handPosition`,
+  `explanation`), and `WaitingHint.targetFingers` preserve authored hints
+  without breaking legacy JSON. `ContextualHintsEvaluator`
+  (`lib/engine/contextual_hints.dart`) enforces strict authored-only rules
+  (never inferring fingering for imported pieces or rests, and honoring
+  active hand selection) and visibility gating while preserving availability
+  flags. Built-in beginner stages, `stage_1` (`C Major Scale`), and `stage_2`
+  (`Ode to Joy`) carry authored finger numbers and guidance; `stage_3`
+  (`Mixed Rhythms`) demonstrates optionality with guidance only.
+  `AppSettings.showContextualHints` persists hint visibility via
+  `SettingsRepository`, and `StageController` exposes
+  `contextualHintsProvider` and `stageContextualHintsVisibleProvider` synced
+  with settings. Visual rendering beside the score remains deferred for human
+  UI review.
 - [ ] **Piece-to-drill links:** Attach useful short exercises to a piece and
   return learners to the full piece afterward. Keep imported pieces distinct
   and defer a broad genre browser until the catalog warrants it.
