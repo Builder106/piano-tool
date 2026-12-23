@@ -442,6 +442,8 @@ class StageController extends StateNotifier<StageUiState> {
   final double difficultyAccuracyThreshold;
   final int repeatedAttemptsThreshold;
   int _consecutiveUnsuccessfulAttempts = 0;
+  double? _preDemoSpeed;
+  PracticeMode? _preFallbackMode;
   StreamSubscription<StageEvent>? _sub;
   Future<void> _progressWrites = Future<void>.value();
   bool _syncEngineEvents = true;
@@ -622,7 +624,16 @@ class StageController extends StateNotifier<StageUiState> {
     );
   }
 
-  /// Reverts any applied assistance, restoring the original playback speed and loop range.
+  /// The authored [StageModel] matching this controller's stage id, if available.
+  StageModel? get currentStage {
+    for (final stage in allStages) {
+      if (stage.id == _stageId) return stage;
+    }
+    return null;
+  }
+
+  /// Reverts any applied assistance, restoring the original playback speed,
+  /// loop range, and practice mode when a fallback changed it.
   void revertAssistance() {
     final applied = state.appliedAssistance;
     if (applied == null) return;
@@ -632,7 +643,53 @@ class StageController extends StateNotifier<StageUiState> {
     } else {
       stopLoop();
     }
+    if (_preFallbackMode != null) {
+      setPracticeMode(_preFallbackMode!);
+      _preFallbackMode = null;
+    }
     state = state.copyWith(clearAppliedAssistance: true);
+  }
+
+  /// Applies the current stage's authored fallback activity when available.
+  ///
+  /// Preserves baseline speed, loop range, and practice mode so
+  /// [revertAssistance] restores the learner's prior setup cleanly.
+  void applyStageFallback() {
+    if (_disposed || !mounted) return;
+    final fallback = currentStage?.fallback;
+    if (fallback == null) return;
+
+    final originalSpeed = state.appliedAssistance?.originalSpeed ?? state.speed;
+    final originalStart =
+        state.appliedAssistance?.originalStartMeasure ?? state.loopRange?.$1;
+    final originalEnd =
+        state.appliedAssistance?.originalEndMeasure ?? state.loopRange?.$2;
+    _preFallbackMode ??= practiceMode;
+
+    setPracticeMode(fallback.mode);
+    final assistedSpeed = fallback.speed.clamp(minSpeed, maxSpeed);
+    setSpeed(assistedSpeed);
+
+    int? assistedStart = state.appliedAssistance?.assistedStartMeasure;
+    int? assistedEnd = state.appliedAssistance?.assistedEndMeasure;
+    final range = fallback.measureRange;
+    if (range != null) {
+      assistedStart = range.$1;
+      assistedEnd = range.$2;
+      loopRange(assistedStart, assistedEnd);
+    }
+
+    state = state.copyWith(
+      appliedAssistance: AppliedAssistance(
+        originalSpeed: originalSpeed,
+        originalStartMeasure: originalStart,
+        originalEndMeasure: originalEnd,
+        assistedSpeed: assistedSpeed,
+        assistedStartMeasure: assistedStart,
+        assistedEndMeasure: assistedEnd,
+      ),
+      clearAssistanceOffer: true,
+    );
   }
 
   /// Dismisses the pending assistance offer without altering speed or loop range.
@@ -835,7 +892,11 @@ class StageController extends StateNotifier<StageUiState> {
   ///
   /// Suspend microphone scoring during demonstration so playback cannot
   /// score itself; restores the learner's selected input when finished.
-  Future<void> demonstratePhrase({int? startMeasure, int? endMeasure}) async {
+  Future<void> demonstratePhrase({
+    int? startMeasure,
+    int? endMeasure,
+    double? speed,
+  }) async {
     final measures = state.level.measures;
     if (measures.isEmpty) return;
 
@@ -857,6 +918,11 @@ class StageController extends StateNotifier<StageUiState> {
     final startBeat = mStart.startBeat;
     final endBeat = mEnd.startBeat + mEnd.beatsPerMeasure;
 
+    if (speed != null) {
+      _preDemoSpeed ??= state.speed;
+      setSpeed(speed);
+    }
+
     _syncEngineEvents = true;
     _clearSounding();
     state = state.copyWith(isDemonstrating: true, isMicrophoneSuspended: true);
@@ -872,6 +938,18 @@ class StageController extends StateNotifier<StageUiState> {
     _sync();
   }
 
+  /// Demonstrates the current stage's authored demonstration configuration,
+  /// or falls back to [demonstratePhrase] when none is authored.
+  Future<void> demonstrateActivity() {
+    final demo = currentStage?.demonstration;
+    if (demo == null) return demonstratePhrase();
+    return demonstratePhrase(
+      startMeasure: demo.startMeasure,
+      endMeasure: demo.endMeasure,
+      speed: demo.speed,
+    );
+  }
+
   /// Alias for [demonstratePhrase].
   Future<void> demonstrate({int? startMeasure, int? endMeasure}) =>
       demonstratePhrase(startMeasure: startMeasure, endMeasure: endMeasure);
@@ -882,6 +960,7 @@ class StageController extends StateNotifier<StageUiState> {
     if (!state.isDemonstrating) return;
     _engine.stopDemonstration();
     unawaited(_synth.stop());
+    _restorePreDemoSpeed();
     _clearSounding();
     state = state.copyWith(
       isDemonstrating: false,
@@ -914,12 +993,20 @@ class StageController extends StateNotifier<StageUiState> {
   void _onDemonstrationComplete() {
     if (_disposed || !mounted) return;
     unawaited(_synth.stop());
+    _restorePreDemoSpeed();
     _clearSounding();
     state = state.copyWith(
       isDemonstrating: false,
       isMicrophoneSuspended: false,
     );
     _sync();
+  }
+
+  void _restorePreDemoSpeed() {
+    final saved = _preDemoSpeed;
+    if (saved == null) return;
+    _preDemoSpeed = null;
+    setSpeed(saved);
   }
 
   void seekTo(double beat) {
