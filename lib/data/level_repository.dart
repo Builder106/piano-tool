@@ -41,6 +41,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 0,
+              finger: 1,
             ), // C4
             LevelNote(
               midiNote: 60,
@@ -48,6 +49,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 1,
+              finger: 1,
             ), // C4
             LevelNote(
               midiNote: 60,
@@ -55,6 +57,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 2,
+              finger: 1,
             ), // C4
             LevelNote(
               midiNote: 60,
@@ -62,6 +65,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 3,
+              finger: 1,
             ), // C4
           ],
         ),
@@ -88,6 +92,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 0,
+              finger: 1,
             ), // C4
             LevelNote(
               midiNote: 62,
@@ -95,6 +100,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 1,
+              finger: 2,
             ), // D4
             LevelNote(
               midiNote: 64,
@@ -102,6 +108,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 2,
+              finger: 3,
             ), // E4
             LevelNote(
               midiNote: 62,
@@ -109,6 +116,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 3,
+              finger: 2,
             ), // D4
           ],
         ),
@@ -123,6 +131,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 0,
+              finger: 1,
             ), // C4
             LevelNote(
               midiNote: 62,
@@ -130,6 +139,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 1,
+              finger: 2,
             ), // D4
             LevelNote(
               midiNote: 64,
@@ -137,6 +147,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 2,
+              finger: 3,
             ), // E4
             LevelNote(
               midiNote: 60,
@@ -144,6 +155,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 3,
+              finger: 1,
             ), // C4
           ],
         ),
@@ -170,6 +182,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 0,
+              finger: 1,
             ), // C4
             LevelNote(
               midiNote: 0,
@@ -185,6 +198,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 2,
+              finger: 2,
             ), // D4
             LevelNote(
               midiNote: 0,
@@ -207,6 +221,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 0,
+              finger: 3,
             ), // E4
             LevelNote(
               midiNote: 62,
@@ -214,6 +229,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 1,
+              finger: 2,
             ), // D4
             LevelNote(
               midiNote: 60,
@@ -221,6 +237,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 2,
+              finger: 1,
             ), // C4
             LevelNote(
               midiNote: 0,
@@ -255,6 +272,7 @@ class LevelRepository {
               durationBeats: 2,
               measureIndex: 0,
               beatIndex: 0,
+              finger: 1,
             ), // C4 half
             LevelNote(
               midiNote: 62,
@@ -262,6 +280,7 @@ class LevelRepository {
               durationBeats: 2,
               measureIndex: 0,
               beatIndex: 2,
+              finger: 2,
             ), // D4 half
           ],
         ),
@@ -276,6 +295,7 @@ class LevelRepository {
               durationBeats: 2,
               measureIndex: 1,
               beatIndex: 0,
+              finger: 3,
             ), // E4 half
             LevelNote(
               midiNote: 60,
@@ -283,6 +303,7 @@ class LevelRepository {
               durationBeats: 2,
               measureIndex: 1,
               beatIndex: 2,
+              finger: 1,
             ), // C4 half
           ],
         ),
@@ -310,6 +331,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 0,
+              finger: 1,
             ), // C4
             LevelNote(
               midiNote: 62,
@@ -317,6 +339,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 1,
+              finger: 2,
             ), // D4
             LevelNote(
               midiNote: 64,
@@ -324,6 +347,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 2,
+              finger: 3,
             ), // E4
             LevelNote(
               midiNote: 0,
@@ -346,6 +370,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 0,
+              finger: 2,
             ), // D4
             LevelNote(
               midiNote: 64,
@@ -353,6 +378,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 1,
+              finger: 3,
             ), // E4
             LevelNote(
               midiNote: 60,
@@ -360,6 +386,7 @@ class LevelRepository {
               durationBeats: 2,
               measureIndex: 1,
               beatIndex: 2,
+              finger: 1,
             ), // C4 half
           ],
         ),
@@ -386,6 +413,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 0,
+              finger: 1,
             ), // C4
             LevelNote(
               midiNote: 62,
@@ -393,6 +421,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 1,
+              finger: 2,
             ), // D4
             LevelNote(
               midiNote: 64,
@@ -400,6 +429,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 2,
+              finger: 3,
             ), // E4
             LevelNote(
               midiNote: 65,
@@ -407,6 +437,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 3,
+              finger: 1,
             ), // F4
           ],
         ),
@@ -421,6 +452,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 0,
+              finger: 2,
             ), // G4
             LevelNote(
               midiNote: 69,
@@ -428,6 +460,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 1,
+              finger: 3,
             ), // A4
             LevelNote(
               midiNote: 71,
@@ -435,6 +468,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 2,
+              finger: 4,
             ), // B4
             LevelNote(
               midiNote: 72,
@@ -442,6 +476,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 3,
+              finger: 5,
             ), // C5
           ],
         ),
@@ -456,6 +491,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 2,
               beatIndex: 0,
+              finger: 5,
             ), // C5
             LevelNote(
               midiNote: 71,
@@ -463,6 +499,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 2,
               beatIndex: 1,
+              finger: 4,
             ), // B4
             LevelNote(
               midiNote: 69,
@@ -470,6 +507,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 2,
               beatIndex: 2,
+              finger: 3,
             ), // A4
             LevelNote(
               midiNote: 67,
@@ -477,6 +515,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 2,
               beatIndex: 3,
+              finger: 2,
             ), // G4
           ],
         ),
@@ -491,6 +530,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 3,
               beatIndex: 0,
+              finger: 1,
             ), // F4
             LevelNote(
               midiNote: 64,
@@ -498,6 +538,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 3,
               beatIndex: 1,
+              finger: 3,
             ), // E4
             LevelNote(
               midiNote: 62,
@@ -505,6 +546,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 3,
               beatIndex: 2,
+              finger: 2,
             ), // D4
             LevelNote(
               midiNote: 60,
@@ -512,6 +554,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 3,
               beatIndex: 3,
+              finger: 1,
             ), // C4
           ],
         ),
@@ -538,6 +581,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 0,
+              finger: 3,
             ), // E4
             LevelNote(
               midiNote: 64,
@@ -545,6 +589,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 1,
+              finger: 3,
             ), // E4
             LevelNote(
               midiNote: 65,
@@ -552,6 +597,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 2,
+              finger: 4,
             ), // F4
             LevelNote(
               midiNote: 67,
@@ -559,6 +605,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 0,
               beatIndex: 3,
+              finger: 5,
             ), // G4
           ],
         ),
@@ -573,6 +620,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 0,
+              finger: 5,
             ), // G4
             LevelNote(
               midiNote: 65,
@@ -580,6 +628,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 1,
+              finger: 4,
             ), // F4
             LevelNote(
               midiNote: 64,
@@ -587,6 +636,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 2,
+              finger: 3,
             ), // E4
             LevelNote(
               midiNote: 62,
@@ -594,6 +644,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 1,
               beatIndex: 3,
+              finger: 2,
             ), // D4
           ],
         ),
@@ -608,6 +659,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 2,
               beatIndex: 0,
+              finger: 1,
             ), // C4
             LevelNote(
               midiNote: 60,
@@ -615,6 +667,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 2,
               beatIndex: 1,
+              finger: 1,
             ), // C4
             LevelNote(
               midiNote: 62,
@@ -622,6 +675,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 2,
               beatIndex: 2,
+              finger: 2,
             ), // D4
             LevelNote(
               midiNote: 64,
@@ -629,6 +683,7 @@ class LevelRepository {
               durationBeats: 1,
               measureIndex: 2,
               beatIndex: 3,
+              finger: 3,
             ), // E4
           ],
         ),
@@ -643,6 +698,7 @@ class LevelRepository {
               durationBeats: 2,
               measureIndex: 3,
               beatIndex: 0,
+              finger: 3,
             ), // E4 (half)
             LevelNote(
               midiNote: 62,
@@ -650,6 +706,7 @@ class LevelRepository {
               durationBeats: 2,
               measureIndex: 3,
               beatIndex: 2,
+              finger: 2,
             ), // D4 (half)
           ],
         ),
@@ -840,6 +897,12 @@ class LevelRepository {
         endMeasure: 0,
         label: 'Switch to Learn notes mode to find C4 without the timer.',
       ),
+      hint: const StageHint(
+        handPosition:
+            'Right hand in C position: rest thumb (1) on middle C (C4), fingers 2–5 on D4–G4.',
+        explanation:
+            'Keep your thumb curved and relaxed on middle C while counting four steady beats.',
+      ),
     );
 
     _stages['stage_beginner_cde'] = StageModel(
@@ -864,6 +927,12 @@ class LevelRepository {
         startMeasure: 0,
         endMeasure: 0,
         label: 'Practise bar 1 in Learn notes mode to find C, D, and E.',
+      ),
+      hint: const StageHint(
+        handPosition:
+            'Right hand in C position: thumb (1) on C4, index (2) on D4, middle (3) on E4.',
+        explanation:
+            'Let fingers 1, 2, and 3 walk up and down without shifting your hand.',
       ),
     );
 
@@ -891,6 +960,12 @@ class LevelRepository {
         endMeasure: 0,
         label: 'Slow bar 1 to 75% speed and count aloud through each rest.',
       ),
+      hint: const StageHint(
+        handPosition:
+            'Right hand in C position: fingers 1–3 resting over C4, D4, and E4.',
+        explanation:
+            'Release the key during each quarter rest and keep fingers hovering above the next note.',
+      ),
     );
 
     _stages['stage_beginner_half_note'] = StageModel(
@@ -916,6 +991,12 @@ class LevelRepository {
         startMeasure: 0,
         endMeasure: 0,
         label: 'Slow bar 1 to 75% speed and count 1-2, 3-4 aloud.',
+      ),
+      hint: const StageHint(
+        handPosition:
+            'Right hand in C position: thumb (1) on C4, index (2) on D4, middle (3) on E4.',
+        explanation:
+            'Hold each key down smoothly for two beats before releasing into the next note.',
       ),
     );
 
@@ -944,6 +1025,12 @@ class LevelRepository {
         endMeasure: 0,
         label: 'Loop bar 1 at 75% speed before joining both bars together.',
       ),
+      hint: const StageHint(
+        handPosition:
+            'Right hand in C position: thumb (1) on C4, index (2) on D4, middle (3) on E4.',
+        explanation:
+            'Keep the same hand shape across both bars: breathe through the rest on beat 4, then hold the closing C4 for two beats.',
+      ),
     );
 
     // Existing repertoire stages follow the beginner method book
@@ -956,6 +1043,12 @@ class LevelRepository {
       order: 6,
       prerequisites: ['stage_beginner_two_bar_phrase'],
       xpReward: 100,
+      hint: const StageHint(
+        handPosition:
+            'Right hand starts in C position (1 on C4). Tuck thumb under to F4 going up; cross finger 3 over to E4 going down.',
+        explanation:
+            'The thumb-under between E4 and F4 keeps the scale smooth across one full octave.',
+      ),
     );
 
     _stages['stage_2'] = StageModel(
@@ -967,6 +1060,12 @@ class LevelRepository {
       order: 7,
       prerequisites: ['stage_1'],
       xpReward: 150,
+      hint: const StageHint(
+        handPosition:
+            'Right hand in C five-finger position: 1 on C4, 2 on D4, 3 on E4, 4 on F4, 5 on G4.',
+        explanation:
+            'Every note sits under one finger in C position, so keep your wrist steady and avoid shifting.',
+      ),
     );
 
     _stages['stage_3'] = StageModel(
@@ -978,6 +1077,12 @@ class LevelRepository {
       order: 8,
       prerequisites: ['stage_2'],
       xpReward: 200,
+      hint: const StageHint(
+        handPosition:
+            'Right hand begins with thumb (1) on C4 and shifts smoothly up toward C5.',
+        explanation:
+            'Keep the eighth-note pairs even and adjust your hand position comfortably for the octave leap in bar 1.',
+      ),
     );
   }
 
