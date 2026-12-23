@@ -9,6 +9,7 @@ import '../audio/tone_synthesizer.dart';
 import '../data/level_repository.dart';
 import '../data/progress_repository.dart';
 import '../data/settings_repository.dart';
+import '../engine/contextual_hints.dart';
 import '../engine/difficulty_assistance.dart';
 import '../engine/results_observation.dart';
 import '../engine/stage_engine.dart';
@@ -89,6 +90,9 @@ class StageUiState {
     this.isAbandonedOrEmpty = false,
     this.nextStageId,
     this.nextStageTitle,
+    this.stageHint,
+    this.isImported = false,
+    this.showContextualHints = true,
   }) : _loopMeasure = loopMeasure;
 
   final LevelModel level;
@@ -156,6 +160,26 @@ class StageUiState {
 
   /// Title of the next available stage unlocked after success, or null.
   final String? nextStageTitle;
+
+  /// Optional authored contextual hint metadata for the active stage.
+  final StageHint? stageHint;
+
+  /// Whether the active stage wraps an imported piece.
+  final bool isImported;
+
+  /// Whether optional authored contextual hints are currently visible.
+  final bool showContextualHints;
+
+  /// Visibility-gated contextual hints (finger numbers, hand-position guidance,
+  /// and explanation beside the score). Never infers fingering for imported
+  /// pieces.
+  ContextualHints get contextualHints => ContextualHintsEvaluator.evaluate(
+    notes: notes,
+    stageHint: stageHint,
+    hintsVisible: showContextualHints,
+    isImported: isImported,
+    handSelection: handSelection,
+  );
 
   /// Whether a difficult measure range is available for targeted practice.
   bool get hasDifficultRange => difficultMeasureRange != null;
@@ -350,6 +374,10 @@ class StageUiState {
     bool clearNextStageId = false,
     String? nextStageTitle,
     bool clearNextStageTitle = false,
+    StageHint? stageHint,
+    bool clearStageHint = false,
+    bool? isImported,
+    bool? showContextualHints,
   }) {
     final effectiveRange = clearLoop
         ? null
@@ -406,6 +434,9 @@ class StageUiState {
       nextStageTitle: clearNextStageTitle
           ? null
           : (nextStageTitle ?? this.nextStageTitle),
+      stageHint: clearStageHint ? null : (stageHint ?? this.stageHint),
+      isImported: isImported ?? this.isImported,
+      showContextualHints: showContextualHints ?? this.showContextualHints,
     );
   }
 }
@@ -465,6 +496,24 @@ class StageController extends StateNotifier<StageUiState> {
   PracticeInputSource get effectiveInputSource => state.effectiveInputSource;
   PracticeMode get practiceMode => _engine.practiceMode;
   WaitingHint? get waitingHint => state.waitingHint;
+
+  /// Whether optional authored contextual hints are currently visible.
+  bool get showContextualHints => state.showContextualHints;
+
+  /// Visibility-gated contextual hints for the active stage.
+  ContextualHints get contextualHints => state.contextualHints;
+
+  /// Shows or hides optional authored contextual hints (finger numbers,
+  /// hand-position guidance, and score explanations).
+  void setShowContextualHints(bool visible) {
+    if (_disposed || !mounted) return;
+    if (state.showContextualHints == visible) return;
+    state = state.copyWith(showContextualHints: visible);
+  }
+
+  /// Toggles visibility of optional authored contextual hints.
+  void toggleContextualHints() =>
+      setShowContextualHints(!state.showContextualHints);
 
   void setPracticeMode(PracticeMode mode) {
     if (_disposed || !mounted) return;
@@ -1256,10 +1305,8 @@ final stageControllerProvider =
       // awaited levelRepositoryProvider to render the stage list the user tapped
       // -- requireValue asserts that instead of silently falling back to an
       // empty catalog.
-      final stages = ref
-          .read(levelRepositoryProvider)
-          .requireValue
-          .getAllStages();
+      final repository = ref.read(levelRepositoryProvider).requireValue;
+      final stages = repository.getAllStages();
       final stage = stages.cast<StageModel?>().firstWhere(
         (s) => s?.id == stageId,
         orElse: () => null,
@@ -1295,6 +1342,9 @@ final stageControllerProvider =
           isMetronomeEnabled: engine.isMetronomeEnabled,
           isCountInEnabled: engine.isCountInEnabled,
           handSelection: engine.handSelection,
+          stageHint: stage.hint,
+          isImported: repository.isImportedLevel(stage.level.id),
+          showContextualHints: settings.showContextualHints,
         ),
         synth: synth,
         selectedInputSource: settings.inputSource,
@@ -1340,6 +1390,11 @@ final stageControllerProvider =
       ref.listen(
         settingsProvider.select((s) => s.inputSource),
         (_, next) => controller.updateSelectedInputSource(next),
+      );
+
+      ref.listen(
+        settingsProvider.select((s) => s.showContextualHints),
+        (_, next) => controller.setShowContextualHints(next),
       );
 
       return controller;
@@ -1545,3 +1600,17 @@ final nextStageTitleProvider = Provider.autoDispose.family<String?, String>(
   (ref, id) =>
       ref.watch(stageControllerProvider(id).select((s) => s.nextStageTitle)),
 );
+
+final contextualHintsProvider = Provider.autoDispose
+    .family<ContextualHints, String>(
+      (ref, id) => ref.watch(
+        stageControllerProvider(id).select((s) => s.contextualHints),
+      ),
+    );
+
+final stageContextualHintsVisibleProvider = Provider.autoDispose
+    .family<bool, String>(
+      (ref, id) => ref.watch(
+        stageControllerProvider(id).select((s) => s.showContextualHints),
+      ),
+    );

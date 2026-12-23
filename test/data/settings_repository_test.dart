@@ -39,6 +39,35 @@ void main() {
       expect(settings.referenceFrequency, 440.0);
       expect(settings.customApiBaseUrl, isNull);
       expect(settings.inputLatency, 0.0);
+      expect(settings.showContextualHints, isTrue);
+    });
+
+    test('saves and reads contextual hints visibility', () async {
+      final repo = SettingsRepository();
+      await repo.updateShowContextualHints(false);
+      var settings = await repo.read();
+      expect(settings.showContextualHints, isFalse);
+
+      await repo.updateShowContextualHints(true);
+      settings = await repo.read();
+      expect(settings.showContextualHints, isTrue);
+    });
+
+    test('SettingsNotifier toggles showContextualHintsProvider', () async {
+      final container = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith(
+            () => SettingsNotifier(initialSettings: const AppSettings()),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(showContextualHintsProvider), isTrue);
+      await container.read(settingsProvider.notifier).toggleContextualHints();
+      expect(container.read(showContextualHintsProvider), isFalse);
+      final persisted = await SettingsRepository().read();
+      expect(persisted.showContextualHints, isFalse);
     });
 
     test('saves and reads updated input latency', () async {

@@ -83,6 +83,7 @@ class AppSettings {
     this.inputLatency = 0.0,
     this.metronomeEnabled = false,
     this.countInEnabled = false,
+    this.showContextualHints = true,
   });
 
   final ThemeMode themeMode;
@@ -96,6 +97,10 @@ class AppSettings {
   final double inputLatency;
   final bool metronomeEnabled;
   final bool countInEnabled;
+
+  /// Whether optional authored finger numbers, hand-position guidance, and
+  /// explanations beside the score are shown during practice.
+  final bool showContextualHints;
 
   /// The input Piano Tool last actually heard a note from, as an
   /// [inputCheckKey]. Permission alone never sets it.
@@ -130,6 +135,7 @@ class AppSettings {
     double? inputLatency,
     bool? metronomeEnabled,
     bool? countInEnabled,
+    bool? showContextualHints,
     bool clearCustomApiBaseUrl = false,
     bool clearVerifiedInput = false,
   }) => AppSettings(
@@ -149,6 +155,7 @@ class AppSettings {
     inputLatency: inputLatency ?? this.inputLatency,
     metronomeEnabled: metronomeEnabled ?? this.metronomeEnabled,
     countInEnabled: countInEnabled ?? this.countInEnabled,
+    showContextualHints: showContextualHints ?? this.showContextualHints,
   );
 
   @override
@@ -167,7 +174,8 @@ class AppSettings {
           verifiedInput == other.verifiedInput &&
           inputLatency == other.inputLatency &&
           metronomeEnabled == other.metronomeEnabled &&
-          countInEnabled == other.countInEnabled;
+          countInEnabled == other.countInEnabled &&
+          showContextualHints == other.showContextualHints;
 
   @override
   int get hashCode => Object.hash(
@@ -183,6 +191,7 @@ class AppSettings {
     inputLatency,
     metronomeEnabled,
     countInEnabled,
+    showContextualHints,
   );
 }
 
@@ -199,6 +208,7 @@ class SettingsRepository {
   static const _inputConfiguredKey = '${_prefix}inputConfigured';
   static const _verifiedInputKey = '${_prefix}verifiedInput';
   static const _inputLatencyKey = '${_prefix}inputLatency';
+  static const _showContextualHintsKey = '${_prefix}showContextualHints';
 
   Future<AppSettings> read() async {
     final prefs = await SharedPreferences.getInstance();
@@ -231,6 +241,7 @@ class SettingsRepository {
       _ => PracticeInputSource.both,
     };
     final inputLatency = prefs.getDouble(_inputLatencyKey) ?? 0.0;
+    final showContextualHints = prefs.getBool(_showContextualHintsKey) ?? true;
 
     return AppSettings(
       themeMode: themeMode,
@@ -245,6 +256,7 @@ class SettingsRepository {
           prefs.containsKey(_inputSourceKey),
       verifiedInput: prefs.getString(_verifiedInputKey),
       inputLatency: inputLatency,
+      showContextualHints: showContextualHints,
     );
   }
 
@@ -258,6 +270,7 @@ class SettingsRepository {
     await prefs.setString(_inputSourceKey, settings.inputSource.name);
     await prefs.setBool(_inputConfiguredKey, settings.inputConfigured);
     await prefs.setDouble(_inputLatencyKey, settings.inputLatency);
+    await prefs.setBool(_showContextualHintsKey, settings.showContextualHints);
     if (settings.verifiedInput != null) {
       await prefs.setString(_verifiedInputKey, settings.verifiedInput!);
     } else {
@@ -293,6 +306,11 @@ class SettingsRepository {
   Future<void> updateInputLatency(double latency) async {
     final current = await read();
     await save(current.copyWith(inputLatency: latency));
+  }
+
+  Future<void> updateShowContextualHints(bool show) async {
+    final current = await read();
+    await save(current.copyWith(showContextualHints: show));
   }
 }
 
@@ -363,6 +381,15 @@ class SettingsNotifier extends Notifier<AppSettings> {
     final repo = ref.read(settingsRepositoryProvider);
     await repo.save(state);
   }
+
+  Future<void> setShowContextualHints(bool show) async {
+    state = state.copyWith(showContextualHints: show);
+    final repo = ref.read(settingsRepositoryProvider);
+    await repo.save(state);
+  }
+
+  Future<void> toggleContextualHints() =>
+      setShowContextualHints(!state.showContextualHints);
 }
 
 final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(
@@ -371,4 +398,8 @@ final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(
 
 final themeModeProvider = Provider<ThemeMode>((ref) {
   return ref.watch(settingsProvider.select((s) => s.themeMode));
+});
+
+final showContextualHintsProvider = Provider<bool>((ref) {
+  return ref.watch(settingsProvider.select((s) => s.showContextualHints));
 });
