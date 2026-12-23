@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:riverpod/riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../engine/continue_suggestion.dart';
 import '../models/level_models.dart';
 import 'level_repository.dart';
 
@@ -58,6 +59,20 @@ final stageHistoryProvider = FutureProvider.autoDispose
       return ref.watch(progressRepositoryProvider).getHistory(stageId);
     });
 
+final continueSuggestionProvider = FutureProvider.autoDispose
+    .family<ContinueSuggestion?, String>((ref, stageId) async {
+      final repository = await ref.watch(levelRepositoryProvider.future);
+      final stage = repository.getStage(stageId);
+      if (stage == null) return null;
+      final allProgress = await ref.watch(stageProgressProvider.future);
+      return ContinueSuggestionEvaluator.evaluate(
+        stage: stage,
+        progress: allProgress[stageId],
+        allStages: repository.getAllStages(),
+        allProgress: allProgress,
+      );
+    });
+
 /// Per-stage bests, stored on device. No accounts and no network.
 ///
 /// One key per stage rather than a single blob, so a corrupt entry costs one
@@ -110,6 +125,8 @@ class ProgressRepository {
     final int? targetTempo,
     final double speed = 1.0,
     final bool isAssisted = false,
+    final List<int> missedMeasureIndices = const [],
+    final List<int> wrongPitchMeasureIndices = const [],
     final DateTime? date,
     final int maxHistoryEntries = defaultMaxHistoryEntries,
   }) async {
@@ -159,6 +176,8 @@ class ProgressRepository {
       ),
       date: now,
       isAssisted: isAssistedRun,
+      missedMeasureIndices: _sortedUnique(missedMeasureIndices),
+      wrongPitchMeasureIndices: _sortedUnique(wrongPitchMeasureIndices),
     );
 
     // Bounded history: append and clamp to maxHistoryEntries
@@ -231,6 +250,8 @@ class ProgressRepository {
       targetTempo: attempt.targetTempo,
       speed: attempt.speed,
       isAssisted: attempt.isAssisted,
+      missedMeasureIndices: attempt.missedMeasureIndices,
+      wrongPitchMeasureIndices: attempt.wrongPitchMeasureIndices,
       date: attempt.date,
       maxHistoryEntries: maxHistoryEntries,
     );
@@ -291,6 +312,11 @@ class ProgressRepository {
       // one bad write break the level list for good.
       return null;
     }
+  }
+
+  static List<int> _sortedUnique(List<int> indices) {
+    if (indices.isEmpty) return const [];
+    return indices.toSet().toList()..sort();
   }
 }
 

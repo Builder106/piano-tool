@@ -25,6 +25,8 @@ class _TrackingProgressRepository extends ProgressRepository {
     int? targetTempo,
     double speed = 1.0,
     bool isAssisted = false,
+    List<int> missedMeasureIndices = const [],
+    List<int> wrongPitchMeasureIndices = const [],
     DateTime? date,
     int maxHistoryEntries = ProgressRepository.defaultMaxHistoryEntries,
   }) async {
@@ -51,6 +53,8 @@ class _TrackingProgressRepository extends ProgressRepository {
         ),
         date: date ?? DateTime.now(),
         isAssisted: isAssisted,
+        missedMeasureIndices: missedMeasureIndices,
+        wrongPitchMeasureIndices: wrongPitchMeasureIndices,
       ),
     );
     await super.record(
@@ -66,6 +70,8 @@ class _TrackingProgressRepository extends ProgressRepository {
       targetTempo: targetTempo,
       speed: speed,
       isAssisted: isAssisted,
+      missedMeasureIndices: missedMeasureIndices,
+      wrongPitchMeasureIndices: wrongPitchMeasureIndices,
       date: date,
       maxHistoryEntries: maxHistoryEntries,
     );
@@ -154,6 +160,44 @@ void main() {
       expect(attempt.accuracy, 1.0);
       expect(attempt.score, 150);
       expect(attempt.isAssisted, isTrue);
+    },
+  );
+
+  test(
+    'StageController forwards phrase error measure indices from attemptDetail',
+    () async {
+      final trackingRepo = _TrackingProgressRepository();
+      final c = harness(progressRepository: trackingRepo);
+      addTearDown(c.dispose);
+
+      final ctrl = c.read(stageControllerProvider('stage_1').notifier);
+      ctrl.handleEventForTesting(
+        const StageEvent.stageCompleted(
+          accuracy: 0.7,
+          score: 300,
+          totalNotes: 10,
+          hitNotes: 7,
+          attemptDetail: AttemptDetail(
+            totalNotes: 10,
+            hitNotes: 7,
+            missedNotes: 2,
+            wrongPitchNotes: 1,
+            accuracy: 0.7,
+            score: 300,
+            missedMeasureIndices: [1, 2],
+            wrongPitchMeasureIndices: [2],
+          ),
+        ),
+      );
+
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(trackingRepo.recordedAttempts.length, 1);
+      final attempt = trackingRepo.recordedAttempts.first;
+      expect(attempt.missedMeasureIndices, [1, 2]);
+      expect(attempt.wrongPitchMeasureIndices, [2]);
+      expect(attempt.errorMeasureIndices, [1, 2]);
+      expect(attempt.hasPhraseErrors, isTrue);
     },
   );
 }

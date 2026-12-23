@@ -960,6 +960,10 @@ class StageController extends StateNotifier<StageUiState> {
                     state.speed < 1.0 ||
                     state.isWaitingMode ||
                     state.loopRange != null,
+                missedMeasureIndices:
+                    attemptDetail?.missedMeasureIndices ?? const [],
+                wrongPitchMeasureIndices:
+                    attemptDetail?.wrongPitchMeasureIndices ?? const [],
               )
               .catchError((_) {});
           await _progress.setLastPlayed(_stageId).catchError((_) {});
@@ -992,6 +996,10 @@ class StageController extends StateNotifier<StageUiState> {
                       targetTempo: _engine.level.tempo.round(),
                       speed: state.speed,
                       isAssisted: true,
+                      missedMeasureIndices:
+                          attemptDetail?.missedMeasureIndices ?? const [],
+                      wrongPitchMeasureIndices:
+                          attemptDetail?.wrongPitchMeasureIndices ?? const [],
                     )
                     .catchError((_) {});
               });

@@ -385,5 +385,56 @@ void main() {
         expect(all.first.exercise, 'stage_query_test');
       },
     );
+
+    test(
+      'persists deduplicated sorted phrase error measures and defaults legacy entries to empty',
+      () async {
+        final repo = ProgressRepository();
+        await repo.record(
+          stageId: 'stage_errors',
+          accuracy: 0.72,
+          score: 210,
+          totalNotes: 12,
+          hitNotes: 9,
+          tempo: 80,
+          targetTempo: 80,
+          missedMeasureIndices: [3, 1, 1],
+          wrongPitchMeasureIndices: [2, 1],
+        );
+
+        final p = (await repo.read('stage_errors'))!;
+        final attempt = p.history.single;
+        expect(attempt.missedMeasureIndices, [1, 3]);
+        expect(attempt.wrongPitchMeasureIndices, [1, 2]);
+        expect(attempt.errorMeasureIndices, [1, 2, 3]);
+        expect(attempt.hasPhraseErrors, isTrue);
+
+        // recordAttempt preserves error measure indices
+        final copied = attempt.copyWith(exercise: 'stage_errors_copy');
+        await repo.recordAttempt(copied);
+        final copiedProgress = (await repo.read('stage_errors_copy'))!;
+        expect(copiedProgress.history.single.missedMeasureIndices, [1, 3]);
+        expect(copiedProgress.history.single.wrongPitchMeasureIndices, [1, 2]);
+
+        // Legacy attempt JSON without phrase error fields decodes cleanly
+        SharedPreferences.setMockInitialValues({
+          'progress.stage_legacy_attempt': '''{
+            "stageId": "stage_legacy_attempt",
+            "attempts": 1,
+            "history": [{
+              "exercise": "stage_legacy_attempt",
+              "tempo": 80,
+              "result": { "accuracy": 0.75, "score": 100 },
+              "date": "2026-11-20T10:00:00.000Z"
+            }]
+          }''',
+        });
+        final legacy = (await repo.read('stage_legacy_attempt'))!;
+        expect(legacy.history.single.missedMeasureIndices, isEmpty);
+        expect(legacy.history.single.wrongPitchMeasureIndices, isEmpty);
+        expect(legacy.history.single.errorMeasureIndices, isEmpty);
+        expect(legacy.history.single.hasPhraseErrors, isFalse);
+      },
+    );
   });
 }
