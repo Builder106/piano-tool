@@ -267,9 +267,21 @@ reliability so the interaction is both expressive and accurate.
   `demonstratePhrase(speed: ...)`), and reversible `applyStageFallback()`.
   Visual presentation of objectives, demos, and fallbacks remains deferred
   for human UI review.
-- [ ] **Lessons inside the books:** Show the next activity and a short
+- [x] **Lessons inside the books:** Show the next activity and a short
   contents list with completed and available entries. Reuse existing stages
   and prerequisites before adding a more general lesson-step model.
+  Implemented: `BookContentsEvaluator` (`lib/engine/book_contents.dart`)
+  reuses existing `StageModel`s and `prerequisites` (no separate lesson-step
+  model) to group authored stages into `Beginner Method Book` and
+  `First Repertoire` while keeping imported pieces distinct in `Your Pieces`.
+  `BookContents` exposes `entries`, `nextActivity`, `completedEntries`,
+  `availableEntries`, `lockedEntries`, cross-book prerequisite labels, and
+  `shortContents()` (bounded around `nextActivity`, defaulting to completed
+  and available entries only). Reactive Riverpod providers
+  (`allBookContentsProvider`, `bookContentsProvider`,
+  `currentBookNextActivityProvider`) expose the contents from
+  `progress_repository.dart`. Visual rendering inside the book views remains
+  deferred for human UI review.
 - [ ] **Contextual hints and fingering:** Provide optional authored finger
   numbers, hand-position guidance, and an explanation beside the score.
   Let learners hide hints as they progress. Do not infer correct fingering

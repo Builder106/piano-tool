@@ -4,6 +4,12 @@ dev log of architecture decisions, audio/MIDI bugs, and UI overhauls on piano-to
 
 ## 2026-12-23
 
+### lessons inside the books (domain layer)
+
+added `BookContentsEvaluator`, `BookDefinition`, `BookLessonEntry`, and `BookContents` (`lib/engine/book_contents.dart`) to expose a book's `nextActivity` and a bounded `shortContents()` list with completed and available entries while keeping imported pieces separate in `Your Pieces`. deliberately reused existing `StageModel` IDs and `prerequisites` (resolving cross-book prerequisites like `stage_1` -> `stage_beginner_two_bar_phrase` across the full stage list) instead of introducing a separate lesson-step model.
+
+wired `allBookContentsProvider`, `bookContentsProvider`, and `currentBookNextActivityProvider` in `lib/data/progress_repository.dart` using `LevelRepository.isImportedLevel` rather than duplicating stage lists. left UI screens untouched for human review.
+
 ### beginner method book stages & lesson metadata
 
 extended `StageModel` with optional `objective`, `StageDemonstration`, and `StageFallback` fields (keeping legacy JSON decoding clean with nulls) so each lesson activity can carry one focus, a demo range/speed, and a practical fallback without introducing a separate lesson-step model.
