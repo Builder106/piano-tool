@@ -1471,6 +1471,13 @@ class StageEngine extends ChangeNotifier {
     int? heardWrongMidiNote,
   }) {
     final targetMidis = awaited.map((n) => n.midiNote).toList();
+    final targetFingers = awaited
+        .map(
+          (n) => (n.finger != null && n.finger! >= 1 && n.finger! <= 5)
+              ? n.finger
+              : null,
+        )
+        .toList();
     final noteNames = targetMidis.map((m) => formatPitch(m)).toList();
     final first = awaited.first;
     final measureIdx = first.measureIndex;
@@ -1498,6 +1505,7 @@ class StageEngine extends ChangeNotifier {
       targetBeat: targetBeat,
       targetMidiNotes: targetMidis,
       noteNames: noteNames,
+      targetFingers: targetFingers,
       hintText: hintText,
       measureIndex: measureIdx,
       beatIndex: beatIdx,
