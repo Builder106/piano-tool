@@ -2,6 +2,14 @@
 
 dev log of architecture decisions, audio/MIDI bugs, and UI overhauls on piano-tool (Strung).
 
+## 2026-12-23
+
+### continue suggestion engine & phrase error persistence
+
+persisted `missedMeasureIndices` and `wrongPitchMeasureIndices` (defaulting to `[]` for legacy records) on `AttemptRecord` and forwarded them from `StageController` into `ProgressRepository` so coaching can reason across recent attempts rather than only the run that just ended.
+
+added `ContinueSuggestionEvaluator` (`lib/engine/continue_suggestion.dart`) and `continueSuggestionProvider` using a small deterministic rule order: first playthrough -> recent/recurring phrase errors (using the highest successful slower timed tempo or stepping down one notch along `0.5 / 0.75 / 1.0`) -> step up from best successful slow full run toward target tempo -> next unlocked piece (or a 95% polish run on the final piece). every suggestion carries a measurable session goal (scope, pass count, BPM, accuracy). left `HomeScreen` untouched for human UI review.
+
 ## 2026-11-20
 
 ### mastery at tempo vs assisted completion

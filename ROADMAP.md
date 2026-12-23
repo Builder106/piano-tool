@@ -235,9 +235,20 @@ reliability so the interaction is both expressive and accurate.
   `StageController` records full attempt context on stage completion and loop
   pass boundaries; reactive providers (`isTargetTempoReadyProvider`,
   `stageHistoryProvider`) expose mastery and history.
-- [ ] **A useful Continue suggestion:** Use recent phrase errors and
+- [x] **A useful Continue suggestion:** Use recent phrase errors and
   successful tempos to suggest one activity on the current lesson sheet.
   Start with a small deterministic rule and a measurable session goal.
+  Implemented: `AttemptRecord` persists sorted deduplicated
+  `missedMeasureIndices` and `wrongPitchMeasureIndices` (defaulting to
+  empty for legacy entries); `ProgressRepository.record` and
+  `StageController` forward phrase error measures from `AttemptDetail`;
+  `ContinueSuggestionEvaluator` deterministically derives one
+  `ContinueSuggestion` (`firstRun`, `practicePhrase`, `buildTempo`,
+  `fullRunAtTempo`, or `nextPiece`) with a measurable session goal
+  (scope, pass count, BPM, and accuracy threshold) from recent phrase
+  errors and highest successful timed tempos; `continueSuggestionProvider`
+  exposes it reactively for the current lesson sheet. Visual rendering
+  on `HomeScreen` is deferred for human UI review.
 
 ## v1.3: A small authored learning path
 
