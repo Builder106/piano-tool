@@ -1742,9 +1742,300 @@ as String?,
 
 
 /// @nodoc
+mixin _$DrillLink implements DiagnosticableTreeMixin {
+
+/// Stage ID of the short exercise to practise.
+ String get drillStageId;/// Short learner-facing label describing the drill.
+ String get label;/// Why this drill helps prepare for the piece.
+ String get reason;/// Optional 0-indexed inclusive start measure inside the drill stage.
+ int? get startMeasure;/// Optional 0-indexed inclusive end measure inside the drill stage.
+ int? get endMeasure;
+/// Create a copy of DrillLink
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DrillLinkCopyWith<DrillLink> get copyWith => _$DrillLinkCopyWithImpl<DrillLink>(this as DrillLink, _$identity);
+
+  /// Serializes this DrillLink to a JSON map.
+  Map<String, dynamic> toJson();
+
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'DrillLink'))
+    ..add(DiagnosticsProperty('drillStageId', drillStageId))..add(DiagnosticsProperty('label', label))..add(DiagnosticsProperty('reason', reason))..add(DiagnosticsProperty('startMeasure', startMeasure))..add(DiagnosticsProperty('endMeasure', endMeasure));
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DrillLink&&(identical(other.drillStageId, drillStageId) || other.drillStageId == drillStageId)&&(identical(other.label, label) || other.label == label)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.startMeasure, startMeasure) || other.startMeasure == startMeasure)&&(identical(other.endMeasure, endMeasure) || other.endMeasure == endMeasure));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,drillStageId,label,reason,startMeasure,endMeasure);
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  return 'DrillLink(drillStageId: $drillStageId, label: $label, reason: $reason, startMeasure: $startMeasure, endMeasure: $endMeasure)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DrillLinkCopyWith<$Res>  {
+  factory $DrillLinkCopyWith(DrillLink value, $Res Function(DrillLink) _then) = _$DrillLinkCopyWithImpl;
+@useResult
+$Res call({
+ String drillStageId, String label, String reason, int? startMeasure, int? endMeasure
+});
+
+
+
+
+}
+/// @nodoc
+class _$DrillLinkCopyWithImpl<$Res>
+    implements $DrillLinkCopyWith<$Res> {
+  _$DrillLinkCopyWithImpl(this._self, this._then);
+
+  final DrillLink _self;
+  final $Res Function(DrillLink) _then;
+
+/// Create a copy of DrillLink
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? drillStageId = null,Object? label = null,Object? reason = null,Object? startMeasure = freezed,Object? endMeasure = freezed,}) {
+  return _then(_self.copyWith(
+drillStageId: null == drillStageId ? _self.drillStageId : drillStageId // ignore: cast_nullable_to_non_nullable
+as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String,startMeasure: freezed == startMeasure ? _self.startMeasure : startMeasure // ignore: cast_nullable_to_non_nullable
+as int?,endMeasure: freezed == endMeasure ? _self.endMeasure : endMeasure // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DrillLink].
+extension DrillLinkPatterns on DrillLink {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DrillLink value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DrillLink() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DrillLink value)  $default,){
+final _that = this;
+switch (_that) {
+case _DrillLink():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DrillLink value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DrillLink() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String drillStageId,  String label,  String reason,  int? startMeasure,  int? endMeasure)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DrillLink() when $default != null:
+return $default(_that.drillStageId,_that.label,_that.reason,_that.startMeasure,_that.endMeasure);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String drillStageId,  String label,  String reason,  int? startMeasure,  int? endMeasure)  $default,) {final _that = this;
+switch (_that) {
+case _DrillLink():
+return $default(_that.drillStageId,_that.label,_that.reason,_that.startMeasure,_that.endMeasure);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String drillStageId,  String label,  String reason,  int? startMeasure,  int? endMeasure)?  $default,) {final _that = this;
+switch (_that) {
+case _DrillLink() when $default != null:
+return $default(_that.drillStageId,_that.label,_that.reason,_that.startMeasure,_that.endMeasure);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _DrillLink extends DrillLink with DiagnosticableTreeMixin {
+  const _DrillLink({required this.drillStageId, required this.label, required this.reason, this.startMeasure, this.endMeasure}): super._();
+  factory _DrillLink.fromJson(Map<String, dynamic> json) => _$DrillLinkFromJson(json);
+
+/// Stage ID of the short exercise to practise.
+@override final  String drillStageId;
+/// Short learner-facing label describing the drill.
+@override final  String label;
+/// Why this drill helps prepare for the piece.
+@override final  String reason;
+/// Optional 0-indexed inclusive start measure inside the drill stage.
+@override final  int? startMeasure;
+/// Optional 0-indexed inclusive end measure inside the drill stage.
+@override final  int? endMeasure;
+
+/// Create a copy of DrillLink
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DrillLinkCopyWith<_DrillLink> get copyWith => __$DrillLinkCopyWithImpl<_DrillLink>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DrillLinkToJson(this, );
+}
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'DrillLink'))
+    ..add(DiagnosticsProperty('drillStageId', drillStageId))..add(DiagnosticsProperty('label', label))..add(DiagnosticsProperty('reason', reason))..add(DiagnosticsProperty('startMeasure', startMeasure))..add(DiagnosticsProperty('endMeasure', endMeasure));
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DrillLink&&(identical(other.drillStageId, drillStageId) || other.drillStageId == drillStageId)&&(identical(other.label, label) || other.label == label)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.startMeasure, startMeasure) || other.startMeasure == startMeasure)&&(identical(other.endMeasure, endMeasure) || other.endMeasure == endMeasure));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,drillStageId,label,reason,startMeasure,endMeasure);
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  return 'DrillLink(drillStageId: $drillStageId, label: $label, reason: $reason, startMeasure: $startMeasure, endMeasure: $endMeasure)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DrillLinkCopyWith<$Res> implements $DrillLinkCopyWith<$Res> {
+  factory _$DrillLinkCopyWith(_DrillLink value, $Res Function(_DrillLink) _then) = __$DrillLinkCopyWithImpl;
+@override @useResult
+$Res call({
+ String drillStageId, String label, String reason, int? startMeasure, int? endMeasure
+});
+
+
+
+
+}
+/// @nodoc
+class __$DrillLinkCopyWithImpl<$Res>
+    implements _$DrillLinkCopyWith<$Res> {
+  __$DrillLinkCopyWithImpl(this._self, this._then);
+
+  final _DrillLink _self;
+  final $Res Function(_DrillLink) _then;
+
+/// Create a copy of DrillLink
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? drillStageId = null,Object? label = null,Object? reason = null,Object? startMeasure = freezed,Object? endMeasure = freezed,}) {
+  return _then(_DrillLink(
+drillStageId: null == drillStageId ? _self.drillStageId : drillStageId // ignore: cast_nullable_to_non_nullable
+as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String,startMeasure: freezed == startMeasure ? _self.startMeasure : startMeasure // ignore: cast_nullable_to_non_nullable
+as int?,endMeasure: freezed == endMeasure ? _self.endMeasure : endMeasure // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$StageModel implements DiagnosticableTreeMixin {
 
- String get id; String get title; String get description; Difficulty get difficulty; LevelModel get level; int get order; List<String> get prerequisites; int get xpReward; bool get requiresMidi; String? get objective; StageDemonstration? get demonstration; StageFallback? get fallback; StageHint? get hint;
+ String get id; String get title; String get description; Difficulty get difficulty; LevelModel get level; int get order; List<String> get prerequisites; int get xpReward; bool get requiresMidi; String? get objective; StageDemonstration? get demonstration; StageFallback? get fallback; StageHint? get hint; List<DrillLink> get drillLinks;
 /// Create a copy of StageModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1758,21 +2049,21 @@ $StageModelCopyWith<StageModel> get copyWith => _$StageModelCopyWithImpl<StageMo
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'StageModel'))
-    ..add(DiagnosticsProperty('id', id))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('description', description))..add(DiagnosticsProperty('difficulty', difficulty))..add(DiagnosticsProperty('level', level))..add(DiagnosticsProperty('order', order))..add(DiagnosticsProperty('prerequisites', prerequisites))..add(DiagnosticsProperty('xpReward', xpReward))..add(DiagnosticsProperty('requiresMidi', requiresMidi))..add(DiagnosticsProperty('objective', objective))..add(DiagnosticsProperty('demonstration', demonstration))..add(DiagnosticsProperty('fallback', fallback))..add(DiagnosticsProperty('hint', hint));
+    ..add(DiagnosticsProperty('id', id))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('description', description))..add(DiagnosticsProperty('difficulty', difficulty))..add(DiagnosticsProperty('level', level))..add(DiagnosticsProperty('order', order))..add(DiagnosticsProperty('prerequisites', prerequisites))..add(DiagnosticsProperty('xpReward', xpReward))..add(DiagnosticsProperty('requiresMidi', requiresMidi))..add(DiagnosticsProperty('objective', objective))..add(DiagnosticsProperty('demonstration', demonstration))..add(DiagnosticsProperty('fallback', fallback))..add(DiagnosticsProperty('hint', hint))..add(DiagnosticsProperty('drillLinks', drillLinks));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StageModel&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.difficulty, difficulty) || other.difficulty == difficulty)&&(identical(other.level, level) || other.level == level)&&(identical(other.order, order) || other.order == order)&&const DeepCollectionEquality().equals(other.prerequisites, prerequisites)&&(identical(other.xpReward, xpReward) || other.xpReward == xpReward)&&(identical(other.requiresMidi, requiresMidi) || other.requiresMidi == requiresMidi)&&(identical(other.objective, objective) || other.objective == objective)&&(identical(other.demonstration, demonstration) || other.demonstration == demonstration)&&(identical(other.fallback, fallback) || other.fallback == fallback)&&(identical(other.hint, hint) || other.hint == hint));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StageModel&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.difficulty, difficulty) || other.difficulty == difficulty)&&(identical(other.level, level) || other.level == level)&&(identical(other.order, order) || other.order == order)&&const DeepCollectionEquality().equals(other.prerequisites, prerequisites)&&(identical(other.xpReward, xpReward) || other.xpReward == xpReward)&&(identical(other.requiresMidi, requiresMidi) || other.requiresMidi == requiresMidi)&&(identical(other.objective, objective) || other.objective == objective)&&(identical(other.demonstration, demonstration) || other.demonstration == demonstration)&&(identical(other.fallback, fallback) || other.fallback == fallback)&&(identical(other.hint, hint) || other.hint == hint)&&const DeepCollectionEquality().equals(other.drillLinks, drillLinks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,description,difficulty,level,order,const DeepCollectionEquality().hash(prerequisites),xpReward,requiresMidi,objective,demonstration,fallback,hint);
+int get hashCode => Object.hash(runtimeType,id,title,description,difficulty,level,order,const DeepCollectionEquality().hash(prerequisites),xpReward,requiresMidi,objective,demonstration,fallback,hint,const DeepCollectionEquality().hash(drillLinks));
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'StageModel(id: $id, title: $title, description: $description, difficulty: $difficulty, level: $level, order: $order, prerequisites: $prerequisites, xpReward: $xpReward, requiresMidi: $requiresMidi, objective: $objective, demonstration: $demonstration, fallback: $fallback, hint: $hint)';
+  return 'StageModel(id: $id, title: $title, description: $description, difficulty: $difficulty, level: $level, order: $order, prerequisites: $prerequisites, xpReward: $xpReward, requiresMidi: $requiresMidi, objective: $objective, demonstration: $demonstration, fallback: $fallback, hint: $hint, drillLinks: $drillLinks)';
 }
 
 
@@ -1783,7 +2074,7 @@ abstract mixin class $StageModelCopyWith<$Res>  {
   factory $StageModelCopyWith(StageModel value, $Res Function(StageModel) _then) = _$StageModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String description, Difficulty difficulty, LevelModel level, int order, List<String> prerequisites, int xpReward, bool requiresMidi, String? objective, StageDemonstration? demonstration, StageFallback? fallback, StageHint? hint
+ String id, String title, String description, Difficulty difficulty, LevelModel level, int order, List<String> prerequisites, int xpReward, bool requiresMidi, String? objective, StageDemonstration? demonstration, StageFallback? fallback, StageHint? hint, List<DrillLink> drillLinks
 });
 
 
@@ -1800,7 +2091,7 @@ class _$StageModelCopyWithImpl<$Res>
 
 /// Create a copy of StageModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? difficulty = null,Object? level = null,Object? order = null,Object? prerequisites = null,Object? xpReward = null,Object? requiresMidi = null,Object? objective = freezed,Object? demonstration = freezed,Object? fallback = freezed,Object? hint = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? difficulty = null,Object? level = null,Object? order = null,Object? prerequisites = null,Object? xpReward = null,Object? requiresMidi = null,Object? objective = freezed,Object? demonstration = freezed,Object? fallback = freezed,Object? hint = freezed,Object? drillLinks = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -1815,7 +2106,8 @@ as bool,objective: freezed == objective ? _self.objective : objective // ignore:
 as String?,demonstration: freezed == demonstration ? _self.demonstration : demonstration // ignore: cast_nullable_to_non_nullable
 as StageDemonstration?,fallback: freezed == fallback ? _self.fallback : fallback // ignore: cast_nullable_to_non_nullable
 as StageFallback?,hint: freezed == hint ? _self.hint : hint // ignore: cast_nullable_to_non_nullable
-as StageHint?,
+as StageHint?,drillLinks: null == drillLinks ? _self.drillLinks : drillLinks // ignore: cast_nullable_to_non_nullable
+as List<DrillLink>,
   ));
 }
 /// Create a copy of StageModel
@@ -1942,10 +2234,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  Difficulty difficulty,  LevelModel level,  int order,  List<String> prerequisites,  int xpReward,  bool requiresMidi,  String? objective,  StageDemonstration? demonstration,  StageFallback? fallback,  StageHint? hint)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  Difficulty difficulty,  LevelModel level,  int order,  List<String> prerequisites,  int xpReward,  bool requiresMidi,  String? objective,  StageDemonstration? demonstration,  StageFallback? fallback,  StageHint? hint,  List<DrillLink> drillLinks)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StageModel() when $default != null:
-return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.level,_that.order,_that.prerequisites,_that.xpReward,_that.requiresMidi,_that.objective,_that.demonstration,_that.fallback,_that.hint);case _:
+return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.level,_that.order,_that.prerequisites,_that.xpReward,_that.requiresMidi,_that.objective,_that.demonstration,_that.fallback,_that.hint,_that.drillLinks);case _:
   return orElse();
 
 }
@@ -1963,10 +2255,10 @@ return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.le
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  Difficulty difficulty,  LevelModel level,  int order,  List<String> prerequisites,  int xpReward,  bool requiresMidi,  String? objective,  StageDemonstration? demonstration,  StageFallback? fallback,  StageHint? hint)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  Difficulty difficulty,  LevelModel level,  int order,  List<String> prerequisites,  int xpReward,  bool requiresMidi,  String? objective,  StageDemonstration? demonstration,  StageFallback? fallback,  StageHint? hint,  List<DrillLink> drillLinks)  $default,) {final _that = this;
 switch (_that) {
 case _StageModel():
-return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.level,_that.order,_that.prerequisites,_that.xpReward,_that.requiresMidi,_that.objective,_that.demonstration,_that.fallback,_that.hint);}
+return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.level,_that.order,_that.prerequisites,_that.xpReward,_that.requiresMidi,_that.objective,_that.demonstration,_that.fallback,_that.hint,_that.drillLinks);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1980,10 +2272,10 @@ return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.le
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  Difficulty difficulty,  LevelModel level,  int order,  List<String> prerequisites,  int xpReward,  bool requiresMidi,  String? objective,  StageDemonstration? demonstration,  StageFallback? fallback,  StageHint? hint)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  Difficulty difficulty,  LevelModel level,  int order,  List<String> prerequisites,  int xpReward,  bool requiresMidi,  String? objective,  StageDemonstration? demonstration,  StageFallback? fallback,  StageHint? hint,  List<DrillLink> drillLinks)?  $default,) {final _that = this;
 switch (_that) {
 case _StageModel() when $default != null:
-return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.level,_that.order,_that.prerequisites,_that.xpReward,_that.requiresMidi,_that.objective,_that.demonstration,_that.fallback,_that.hint);case _:
+return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.level,_that.order,_that.prerequisites,_that.xpReward,_that.requiresMidi,_that.objective,_that.demonstration,_that.fallback,_that.hint,_that.drillLinks);case _:
   return null;
 
 }
@@ -1995,7 +2287,7 @@ return $default(_that.id,_that.title,_that.description,_that.difficulty,_that.le
 @JsonSerializable()
 
 class _StageModel with DiagnosticableTreeMixin implements StageModel {
-  const _StageModel({required this.id, required this.title, required this.description, required this.difficulty, required this.level, this.order = 0, final  List<String> prerequisites = const [], this.xpReward = 0, this.requiresMidi = false, this.objective, this.demonstration, this.fallback, this.hint}): _prerequisites = prerequisites;
+  const _StageModel({required this.id, required this.title, required this.description, required this.difficulty, required this.level, this.order = 0, final  List<String> prerequisites = const [], this.xpReward = 0, this.requiresMidi = false, this.objective, this.demonstration, this.fallback, this.hint, final  List<DrillLink> drillLinks = const []}): _prerequisites = prerequisites,_drillLinks = drillLinks;
   factory _StageModel.fromJson(Map<String, dynamic> json) => _$StageModelFromJson(json);
 
 @override final  String id;
@@ -2017,6 +2309,13 @@ class _StageModel with DiagnosticableTreeMixin implements StageModel {
 @override final  StageDemonstration? demonstration;
 @override final  StageFallback? fallback;
 @override final  StageHint? hint;
+ final  List<DrillLink> _drillLinks;
+@override@JsonKey() List<DrillLink> get drillLinks {
+  if (_drillLinks is EqualUnmodifiableListView) return _drillLinks;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_drillLinks);
+}
+
 
 /// Create a copy of StageModel
 /// with the given fields replaced by the non-null parameter values.
@@ -2032,21 +2331,21 @@ Map<String, dynamic> toJson() {
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'StageModel'))
-    ..add(DiagnosticsProperty('id', id))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('description', description))..add(DiagnosticsProperty('difficulty', difficulty))..add(DiagnosticsProperty('level', level))..add(DiagnosticsProperty('order', order))..add(DiagnosticsProperty('prerequisites', prerequisites))..add(DiagnosticsProperty('xpReward', xpReward))..add(DiagnosticsProperty('requiresMidi', requiresMidi))..add(DiagnosticsProperty('objective', objective))..add(DiagnosticsProperty('demonstration', demonstration))..add(DiagnosticsProperty('fallback', fallback))..add(DiagnosticsProperty('hint', hint));
+    ..add(DiagnosticsProperty('id', id))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('description', description))..add(DiagnosticsProperty('difficulty', difficulty))..add(DiagnosticsProperty('level', level))..add(DiagnosticsProperty('order', order))..add(DiagnosticsProperty('prerequisites', prerequisites))..add(DiagnosticsProperty('xpReward', xpReward))..add(DiagnosticsProperty('requiresMidi', requiresMidi))..add(DiagnosticsProperty('objective', objective))..add(DiagnosticsProperty('demonstration', demonstration))..add(DiagnosticsProperty('fallback', fallback))..add(DiagnosticsProperty('hint', hint))..add(DiagnosticsProperty('drillLinks', drillLinks));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StageModel&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.difficulty, difficulty) || other.difficulty == difficulty)&&(identical(other.level, level) || other.level == level)&&(identical(other.order, order) || other.order == order)&&const DeepCollectionEquality().equals(other._prerequisites, _prerequisites)&&(identical(other.xpReward, xpReward) || other.xpReward == xpReward)&&(identical(other.requiresMidi, requiresMidi) || other.requiresMidi == requiresMidi)&&(identical(other.objective, objective) || other.objective == objective)&&(identical(other.demonstration, demonstration) || other.demonstration == demonstration)&&(identical(other.fallback, fallback) || other.fallback == fallback)&&(identical(other.hint, hint) || other.hint == hint));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StageModel&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.difficulty, difficulty) || other.difficulty == difficulty)&&(identical(other.level, level) || other.level == level)&&(identical(other.order, order) || other.order == order)&&const DeepCollectionEquality().equals(other._prerequisites, _prerequisites)&&(identical(other.xpReward, xpReward) || other.xpReward == xpReward)&&(identical(other.requiresMidi, requiresMidi) || other.requiresMidi == requiresMidi)&&(identical(other.objective, objective) || other.objective == objective)&&(identical(other.demonstration, demonstration) || other.demonstration == demonstration)&&(identical(other.fallback, fallback) || other.fallback == fallback)&&(identical(other.hint, hint) || other.hint == hint)&&const DeepCollectionEquality().equals(other._drillLinks, _drillLinks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,description,difficulty,level,order,const DeepCollectionEquality().hash(_prerequisites),xpReward,requiresMidi,objective,demonstration,fallback,hint);
+int get hashCode => Object.hash(runtimeType,id,title,description,difficulty,level,order,const DeepCollectionEquality().hash(_prerequisites),xpReward,requiresMidi,objective,demonstration,fallback,hint,const DeepCollectionEquality().hash(_drillLinks));
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'StageModel(id: $id, title: $title, description: $description, difficulty: $difficulty, level: $level, order: $order, prerequisites: $prerequisites, xpReward: $xpReward, requiresMidi: $requiresMidi, objective: $objective, demonstration: $demonstration, fallback: $fallback, hint: $hint)';
+  return 'StageModel(id: $id, title: $title, description: $description, difficulty: $difficulty, level: $level, order: $order, prerequisites: $prerequisites, xpReward: $xpReward, requiresMidi: $requiresMidi, objective: $objective, demonstration: $demonstration, fallback: $fallback, hint: $hint, drillLinks: $drillLinks)';
 }
 
 
@@ -2057,7 +2356,7 @@ abstract mixin class _$StageModelCopyWith<$Res> implements $StageModelCopyWith<$
   factory _$StageModelCopyWith(_StageModel value, $Res Function(_StageModel) _then) = __$StageModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String description, Difficulty difficulty, LevelModel level, int order, List<String> prerequisites, int xpReward, bool requiresMidi, String? objective, StageDemonstration? demonstration, StageFallback? fallback, StageHint? hint
+ String id, String title, String description, Difficulty difficulty, LevelModel level, int order, List<String> prerequisites, int xpReward, bool requiresMidi, String? objective, StageDemonstration? demonstration, StageFallback? fallback, StageHint? hint, List<DrillLink> drillLinks
 });
 
 
@@ -2074,7 +2373,7 @@ class __$StageModelCopyWithImpl<$Res>
 
 /// Create a copy of StageModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? difficulty = null,Object? level = null,Object? order = null,Object? prerequisites = null,Object? xpReward = null,Object? requiresMidi = null,Object? objective = freezed,Object? demonstration = freezed,Object? fallback = freezed,Object? hint = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? difficulty = null,Object? level = null,Object? order = null,Object? prerequisites = null,Object? xpReward = null,Object? requiresMidi = null,Object? objective = freezed,Object? demonstration = freezed,Object? fallback = freezed,Object? hint = freezed,Object? drillLinks = null,}) {
   return _then(_StageModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -2089,7 +2388,8 @@ as bool,objective: freezed == objective ? _self.objective : objective // ignore:
 as String?,demonstration: freezed == demonstration ? _self.demonstration : demonstration // ignore: cast_nullable_to_non_nullable
 as StageDemonstration?,fallback: freezed == fallback ? _self.fallback : fallback // ignore: cast_nullable_to_non_nullable
 as StageFallback?,hint: freezed == hint ? _self.hint : hint // ignore: cast_nullable_to_non_nullable
-as StageHint?,
+as StageHint?,drillLinks: null == drillLinks ? _self._drillLinks : drillLinks // ignore: cast_nullable_to_non_nullable
+as List<DrillLink>,
   ));
 }
 

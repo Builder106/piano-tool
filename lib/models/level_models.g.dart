@@ -137,6 +137,23 @@ Map<String, dynamic> _$StageHintToJson(_StageHint instance) =>
       'explanation': instance.explanation,
     };
 
+_DrillLink _$DrillLinkFromJson(Map<String, dynamic> json) => _DrillLink(
+  drillStageId: json['drillStageId'] as String,
+  label: json['label'] as String,
+  reason: json['reason'] as String,
+  startMeasure: (json['startMeasure'] as num?)?.toInt(),
+  endMeasure: (json['endMeasure'] as num?)?.toInt(),
+);
+
+Map<String, dynamic> _$DrillLinkToJson(_DrillLink instance) =>
+    <String, dynamic>{
+      'drillStageId': instance.drillStageId,
+      'label': instance.label,
+      'reason': instance.reason,
+      'startMeasure': instance.startMeasure,
+      'endMeasure': instance.endMeasure,
+    };
+
 _StageModel _$StageModelFromJson(Map<String, dynamic> json) => _StageModel(
   id: json['id'] as String,
   title: json['title'] as String,
@@ -163,6 +180,11 @@ _StageModel _$StageModelFromJson(Map<String, dynamic> json) => _StageModel(
   hint: json['hint'] == null
       ? null
       : StageHint.fromJson(json['hint'] as Map<String, dynamic>),
+  drillLinks:
+      (json['drillLinks'] as List<dynamic>?)
+          ?.map((e) => DrillLink.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
 );
 
 Map<String, dynamic> _$StageModelToJson(_StageModel instance) =>
@@ -180,6 +202,7 @@ Map<String, dynamic> _$StageModelToJson(_StageModel instance) =>
       'demonstration': instance.demonstration,
       'fallback': instance.fallback,
       'hint': instance.hint,
+      'drillLinks': instance.drillLinks,
     };
 
 const _$DifficultyEnumMap = {

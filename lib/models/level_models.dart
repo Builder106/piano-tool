@@ -198,6 +198,41 @@ sealed class StageHint with _$StageHint {
       _$StageHintFromJson(json);
 }
 
+/// Authored link from a piece to a short drill exercise.
+///
+/// Reuses an existing [StageModel] (and optionally a targeted measure range
+/// inside that drill) rather than introducing a separate drill catalog or
+/// genre browser. Never inferred for imported pieces.
+@freezed
+sealed class DrillLink with _$DrillLink {
+  const DrillLink._();
+
+  const factory DrillLink({
+    /// Stage ID of the short exercise to practise.
+    required String drillStageId,
+
+    /// Short learner-facing label describing the drill.
+    required String label,
+
+    /// Why this drill helps prepare for the piece.
+    required String reason,
+
+    /// Optional 0-indexed inclusive start measure inside the drill stage.
+    int? startMeasure,
+
+    /// Optional 0-indexed inclusive end measure inside the drill stage.
+    int? endMeasure,
+  }) = _DrillLink;
+
+  factory DrillLink.fromJson(Map<String, dynamic> json) =>
+      _$DrillLinkFromJson(json);
+
+  /// Optional 0-indexed inclusive measure range `(startMeasure, endMeasure)`.
+  (int, int)? get measureRange => (startMeasure != null && endMeasure != null)
+      ? (startMeasure!, endMeasure!)
+      : null;
+}
+
 /// Stage metadata for the game progression
 @freezed
 sealed class StageModel with _$StageModel {
@@ -215,6 +250,7 @@ sealed class StageModel with _$StageModel {
     StageDemonstration? demonstration,
     StageFallback? fallback,
     StageHint? hint,
+    @Default([]) List<DrillLink> drillLinks,
   }) = _StageModel;
 
   factory StageModel.fromJson(Map<String, dynamic> json) =>
