@@ -11,6 +11,7 @@ import '../data/progress_repository.dart';
 import '../data/settings_repository.dart';
 import '../engine/contextual_hints.dart';
 import '../engine/difficulty_assistance.dart';
+import '../engine/piece_drills.dart';
 import '../engine/results_observation.dart';
 import '../engine/stage_engine.dart';
 import '../models/audio_models.dart';
@@ -1614,3 +1615,73 @@ final stageContextualHintsVisibleProvider = Provider.autoDispose
         stageControllerProvider(id).select((s) => s.showContextualHints),
       ),
     );
+
+/// Tracks the active piece-to-drill link so a learner practising a short drill
+/// can return directly to the full piece afterward.
+class ActiveDrillReturnNotifier extends Notifier<DrillReturnTarget?> {
+  @override
+  DrillReturnTarget? build() => null;
+
+  /// Records a return route back to [pieceStageId] before opening
+  /// [drillStageId].
+  ///
+  /// Returns the recorded [DrillReturnTarget], or null when [pieceStageId] is
+  /// imported, missing, or does not declare a link to [drillStageId].
+  DrillReturnTarget? startDrill({
+    required String pieceStageId,
+    required String drillStageId,
+    (int, int)? returnLoopRange,
+  }) {
+    final repository = ref.read(levelRepositoryProvider).value;
+    if (repository == null) return null;
+    final piece = repository.getStage(pieceStageId);
+    if (piece == null || repository.isImportedLevel(piece.level.id)) {
+      return null;
+    }
+
+    final link = piece.drillLinks.cast<DrillLink?>().firstWhere(
+      (l) => l?.drillStageId == drillStageId,
+      orElse: () => null,
+    );
+    if (link == null) return null;
+
+    final target = PieceDrillsEvaluator.createReturnTarget(
+      piece: piece,
+      link: link,
+      allStages: repository.getAllStages(),
+      returnLoopRange: returnLoopRange,
+      isImported: (stage) => repository.isImportedLevel(stage.level.id),
+    );
+    if (target == null) return null;
+    state = target;
+    return target;
+  }
+
+  /// Returns and clears the active [DrillReturnTarget] so the learner returns
+  /// to the full piece once the drill ends.
+  DrillReturnTarget? consumeReturnTarget() {
+    final target = state;
+    if (target == null) return null;
+    state = null;
+    return target;
+  }
+
+  /// Clears any active drill return target.
+  void clear() {
+    state = null;
+  }
+}
+
+final activeDrillReturnProvider =
+    NotifierProvider<ActiveDrillReturnNotifier, DrillReturnTarget?>(
+      ActiveDrillReturnNotifier.new,
+    );
+
+/// The return target pointing back to the full piece when [stageId] is the
+/// active linked drill, or null otherwise.
+final drillReturnTargetForStageProvider = Provider.autoDispose
+    .family<DrillReturnTarget?, String>((ref, stageId) {
+      final active = ref.watch(activeDrillReturnProvider);
+      if (active == null || !active.isForDrill(stageId)) return null;
+      return active;
+    });

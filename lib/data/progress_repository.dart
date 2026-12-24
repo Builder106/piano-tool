@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../engine/book_contents.dart';
 import '../engine/continue_suggestion.dart';
+import '../engine/piece_drills.dart';
 import '../models/level_models.dart';
 import 'level_repository.dart';
 
@@ -103,6 +104,20 @@ final currentBookNextActivityProvider =
         if (next != null) return next;
       }
       return null;
+    });
+
+final pieceDrillsProvider = FutureProvider.autoDispose
+    .family<PieceDrills?, String>((ref, stageId) async {
+      final repository = await ref.watch(levelRepositoryProvider.future);
+      final stage = repository.getStage(stageId);
+      if (stage == null) return null;
+      final allProgress = await ref.watch(stageProgressProvider.future);
+      return PieceDrillsEvaluator.evaluate(
+        piece: stage,
+        allStages: repository.getAllStages(),
+        progress: allProgress,
+        isImported: (s) => repository.isImportedLevel(s.level.id),
+      );
     });
 
 /// Per-stage bests, stored on device. No accounts and no network.
