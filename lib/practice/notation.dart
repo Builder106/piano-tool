@@ -2,6 +2,7 @@
 /// painter only draws.
 library;
 
+import '../engine/meter_grouping.dart';
 import '../models/level_models.dart';
 
 const _letterOf = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -251,10 +252,14 @@ List<Engraved> engrave(LevelModel level, List<LevelNote> notes) {
         continue;
       }
       var cursor = m.startBeat;
-      void restUntil(double to) {
-        if (to - cursor < 0.25 / toQuarters - _eps) return;
-        var beat = cursor;
-        for (final (q, w) in _pieces((to - cursor) * toQuarters)) {
+      final compound = MeterGrouping.isCompound(
+        m.beatsPerMeasure,
+        level.beatUnit,
+      );
+      void restChunk(double from, double to) {
+        if (to - from < 0.25 / toQuarters - _eps) return;
+        var beat = from;
+        for (final (q, w) in _pieces((to - from) * toQuarters)) {
           out.add(
             Engraved(
               staff: staff,
@@ -265,6 +270,24 @@ List<Engraved> engrave(LevelModel level, List<LevelNote> notes) {
           );
           beat += q / toQuarters;
         }
+      }
+
+      void restUntil(double to) {
+        if (!compound) {
+          restChunk(cursor, to);
+          return;
+        }
+        // In compound meters (e.g. 6/8), split rests across the 3-beat pulse
+        // boundaries so they do not obscure the middle of the bar.
+        var from = cursor;
+        for (var pulse = 3; pulse < m.beatsPerMeasure; pulse += 3) {
+          final boundary = m.startBeat + pulse;
+          if (boundary > from + _eps && boundary < to - _eps) {
+            restChunk(from, boundary);
+            from = boundary;
+          }
+        }
+        restChunk(from, to);
       }
 
       for (final (start, end) in sounding) {
@@ -281,7 +304,9 @@ List<Engraved> engrave(LevelModel level, List<LevelNote> notes) {
   });
 
   // Beams: eighths and sixteenths on the same staff, in the same bar and the
-  // same quarter-note beat, starting on at least two different beats.
+  // same pulse (3-beat dotted-quarter group in compound meters like 6/8, or
+  // quarter-note beat in simple meters like 3/4 and 4/4), starting on at
+  // least two different beats.
   var nextBeam = 0;
   final groups = <(int, int, int), List<int>>{};
   for (final (i, e) in out.indexed) {
@@ -294,8 +319,10 @@ List<Engraved> engrave(LevelModel level, List<LevelNote> notes) {
       (m) => m.startBeat <= e.beat + _eps,
       orElse: () => measures.first,
     );
-    final quarter = ((e.beat - m.startBeat) * toQuarters + _eps).floor();
-    groups.putIfAbsent((e.staff, m.index, quarter), () => []).add(i);
+    final group = MeterGrouping.isCompound(m.beatsPerMeasure, level.beatUnit)
+        ? ((e.beat - m.startBeat) / 3 + _eps).floor()
+        : ((e.beat - m.startBeat) * toQuarters + _eps).floor();
+    groups.putIfAbsent((e.staff, m.index, group), () => []).add(i);
   }
   for (final members in groups.values) {
     final beats = {for (final i in members) out[i].beat};
