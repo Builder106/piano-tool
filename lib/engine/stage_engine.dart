@@ -35,9 +35,11 @@ class StageEngine extends ChangeNotifier {
 
   /// The active 1-based beat within the count-in measure, or null if not counting in.
   int? get countInBeat {
-    if (!_isCountingIn || _state.currentBeat >= 0.0) return null;
+    final threshold = _loop?.start ?? 0.0;
+    if (!_isCountingIn || _state.currentBeat >= threshold) return null;
     final total = _level.beatsPerMeasure > 0 ? _level.beatsPerMeasure : 4;
-    final count = (_state.currentBeat + total).floor() + 1;
+    final countInStart = threshold - total;
+    final count = (_state.currentBeat - countInStart).floor() + 1;
     return count.clamp(1, total);
   }
 
@@ -333,7 +335,8 @@ class StageEngine extends ChangeNotifier {
     _lastHeard = null;
 
     final initialNoteStates = List.filled(_allNotes.length, NoteState.upcoming);
-    final countInBeats = _level.beatsPerMeasure.toDouble();
+    final countInBeats =
+        (_level.beatsPerMeasure > 0 ? _level.beatsPerMeasure : 4).toDouble();
     _isCountingIn = _countInEnabled && _practiceMode == PracticeMode.timed;
     final startBeat = _isCountingIn ? -countInBeats : 0.0;
     _lastEmittedBeat = startBeat.floor() - 1;
@@ -852,7 +855,8 @@ class StageEngine extends ChangeNotifier {
     }
     _lastHeard = null;
 
-    final countInBeats = _level.beatsPerMeasure.toDouble();
+    final countInBeats =
+        (_level.beatsPerMeasure > 0 ? _level.beatsPerMeasure : 4).toDouble();
     _isCountingIn =
         initialStart && _countInEnabled && _practiceMode == PracticeMode.timed;
     final startBeat = _isCountingIn ? (loop.start - countInBeats) : loop.start;
@@ -890,17 +894,19 @@ class StageEngine extends ChangeNotifier {
         : 4;
     final countInTotal = beatsPerMeasure;
 
+    final threshold = _loop?.start ?? 0.0;
+    final countInStart = threshold - countInTotal;
+
     for (var b = _lastEmittedBeat + 1; b <= currentInt; b++) {
-      final isCountIn =
-          b < 0 || (_isCountingIn && (_loop == null || b < _loop!.start));
+      final isCountIn = b < 0 || (_isCountingIn && b < threshold);
       final MetronomeBeatType beatType;
       final int measureIndex;
       final int beatInMeasure;
 
-      if (b < 0) {
+      if (isCountIn) {
         measureIndex = -1;
-        beatInMeasure =
-            ((b + countInTotal) % countInTotal + countInTotal) % countInTotal;
+        final offset = b - countInStart.floor();
+        beatInMeasure = ((offset % countInTotal) + countInTotal) % countInTotal;
         beatType = MeterGrouping.beatType(
           beatsPerMeasure: _level.beatsPerMeasure,
           beatUnit: _level.beatUnit,
@@ -1281,6 +1287,8 @@ class StageEngine extends ChangeNotifier {
         score: 0,
         hitCount: hitCount,
         missCount: 0,
+        isCountingIn: false,
+        countInBeat: null,
       );
       _syncWaitingPlayheadAndHint();
       _notifyStateChanged();
@@ -1384,6 +1392,8 @@ class StageEngine extends ChangeNotifier {
         perfectCount: perfectCount,
         goodCount: goodCount,
         okayCount: okayCount,
+        isCountingIn: false,
+        countInBeat: null,
         noteResults: Map.of(_noteResults),
       );
     } else {
@@ -1396,6 +1406,8 @@ class StageEngine extends ChangeNotifier {
         currentBeat: clampedBeat,
         noteStates: newStates,
         missCount: missCount,
+        isCountingIn: false,
+        countInBeat: null,
         noteResults: Map.of(_noteResults),
       );
     }

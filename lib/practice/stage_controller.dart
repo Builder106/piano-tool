@@ -80,6 +80,8 @@ class StageUiState {
     this.waitingHint,
     this.isMetronomeEnabled = false,
     this.isCountInEnabled = false,
+    bool? isCountingIn,
+    int? countInBeat,
     this.handSelection = HandSelection.both,
     this.noteResults = const {},
     this.attemptDetail,
@@ -94,7 +96,9 @@ class StageUiState {
     this.stageHint,
     this.isImported = false,
     this.showContextualHints = true,
-  }) : _loopMeasure = loopMeasure;
+  }) : _loopMeasure = loopMeasure,
+       _isCountingIn = isCountingIn,
+       _countInBeat = countInBeat;
 
   final LevelModel level;
   final List<LevelNote> notes;
@@ -239,17 +243,23 @@ class StageUiState {
   /// Whether count-in before playback is enabled.
   final bool isCountInEnabled;
 
+  final bool? _isCountingIn;
+  final int? _countInBeat;
+
   /// Whether the practice is currently in waiting (learn notes) mode.
   bool get isWaitingMode => practiceMode == PracticeMode.waiting;
 
   /// Whether the practice is currently in timed (play in time) mode.
   bool get isTimedMode => practiceMode == PracticeMode.timed;
 
-  /// Whether the stage is currently playing count-in beats prior to measure 0.
-  bool get isCountingIn => currentBeat < 0.0;
+  /// Whether the stage is currently playing count-in beats prior to playback
+  /// (including loop count-in starting at a measure after measure 0).
+  bool get isCountingIn => _isCountingIn ?? (currentBeat < 0.0);
 
   /// Active 1-based count-in beat number (e.g. 1, 2, 3, 4), or null when not counting in.
   int? get countInBeat {
+    if (!isCountingIn) return null;
+    if (_countInBeat != null) return _countInBeat;
     if (currentBeat >= 0.0) return null;
     final total = level.beatsPerMeasure > 0 ? level.beatsPerMeasure : 4;
     final count = (currentBeat + total).floor() + 1;
@@ -257,7 +267,7 @@ class StageUiState {
   }
 
   /// Total count-in beats for the piece's meter.
-  int? get countInTotalBeats => currentBeat < 0.0
+  int? get countInTotalBeats => isCountingIn
       ? (level.beatsPerMeasure > 0 ? level.beatsPerMeasure : 4)
       : null;
 
@@ -357,6 +367,9 @@ class StageUiState {
     bool clearWaitingHint = false,
     bool? isMetronomeEnabled,
     bool? isCountInEnabled,
+    bool? isCountingIn,
+    int? countInBeat,
+    bool clearCountInBeat = false,
     HandSelection? handSelection,
     Map<int, NoteHitResult>? noteResults,
     AttemptDetail? attemptDetail,
@@ -410,6 +423,8 @@ class StageUiState {
       waitingHint: clearWaitingHint ? null : (waitingHint ?? this.waitingHint),
       isMetronomeEnabled: isMetronomeEnabled ?? this.isMetronomeEnabled,
       isCountInEnabled: isCountInEnabled ?? this.isCountInEnabled,
+      isCountingIn: isCountingIn ?? _isCountingIn,
+      countInBeat: clearCountInBeat ? null : (countInBeat ?? _countInBeat),
       handSelection: handSelection ?? this.handSelection,
       noteResults: noteResults ?? this.noteResults,
       attemptDetail: clearAttemptDetail
@@ -1273,6 +1288,9 @@ class StageController extends StateNotifier<StageUiState> {
       clearWaitingHint: s.waitingHint == null,
       isMetronomeEnabled: _engine.isMetronomeEnabled,
       isCountInEnabled: _engine.isCountInEnabled,
+      isCountingIn: _engine.isCountingIn,
+      countInBeat: _engine.countInBeat,
+      clearCountInBeat: _engine.countInBeat == null,
       handSelection: _engine.handSelection,
       noteResults: Map.of(_engine.noteResults),
       attemptDetail: _engine.attemptDetail,
