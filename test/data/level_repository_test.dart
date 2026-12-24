@@ -516,4 +516,58 @@ void main() {
       },
     );
   });
+
+  group('piece-to-drill links', () {
+    test(
+      'every authored drill link references an existing valid built-in stage',
+      () {
+        final repo = LevelRepository();
+        final stages = repo.getAllStages();
+        for (final stage in stages) {
+          for (final link in stage.drillLinks) {
+            expect(link.drillStageId, isNot(stage.id), reason: stage.id);
+            final target = repo.getStage(link.drillStageId);
+            expect(
+              target,
+              isNotNull,
+              reason: '${stage.id} -> ${link.drillStageId}',
+            );
+            expect(
+              repo.isImportedLevel(target!.level.id),
+              isFalse,
+              reason: '${stage.id} -> ${link.drillStageId}',
+            );
+            expect(link.label.trim(), isNotEmpty, reason: stage.id);
+            expect(link.reason.trim(), isNotEmpty, reason: stage.id);
+            final range = link.measureRange;
+            if (range != null) {
+              expect(range.$1, greaterThanOrEqualTo(0), reason: stage.id);
+              expect(
+                range.$2,
+                inInclusiveRange(range.$1, target.level.totalMeasures - 1),
+                reason: '${stage.id} -> ${link.drillStageId}',
+              );
+            }
+          }
+        }
+      },
+    );
+
+    test('imported stages start with no drill links', () {
+      final repo = LevelRepository();
+      repo.addImportedLevel(
+        const LevelModel(
+          id: 'my_import',
+          title: 'My Import',
+          description: '',
+          tempo: 96,
+          beatsPerMeasure: 4,
+          totalMeasures: 2,
+          measures: [],
+        ),
+      );
+      final stage = repo.getStage('imported_my_import')!;
+      expect(stage.drillLinks, isEmpty);
+    });
+  });
 }

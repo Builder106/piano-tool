@@ -1031,6 +1031,30 @@ class LevelRepository {
         explanation:
             'Keep the same hand shape across both bars: breathe through the rest on beat 4, then hold the closing C4 for two beats.',
       ),
+      drillLinks: const [
+        DrillLink(
+          drillStageId: 'stage_beginner_cde',
+          label: 'C, D and E steps',
+          reason:
+              'Warm up the C-D-E finger pattern before adding the rest and half note.',
+          startMeasure: 0,
+          endMeasure: 0,
+        ),
+        DrillLink(
+          drillStageId: 'stage_beginner_rest',
+          label: 'Quarter-rest silence',
+          reason: 'Practise releasing cleanly on the rest beats.',
+          startMeasure: 0,
+          endMeasure: 0,
+        ),
+        DrillLink(
+          drillStageId: 'stage_beginner_half_note',
+          label: 'Half-note holds',
+          reason: 'Hold notes for two full beats before the closing bar.',
+          startMeasure: 0,
+          endMeasure: 0,
+        ),
+      ],
     );
 
     // Existing repertoire stages follow the beginner method book
@@ -1049,6 +1073,21 @@ class LevelRepository {
         explanation:
             'The thumb-under between E4 and F4 keeps the scale smooth across one full octave.',
       ),
+      drillLinks: const [
+        DrillLink(
+          drillStageId: 'stage_beginner_cde',
+          label: 'C, D and E warm-up',
+          reason:
+              'Steady the opening three notes in C position before the thumb-under.',
+          startMeasure: 0,
+          endMeasure: 0,
+        ),
+        DrillLink(
+          drillStageId: 'stage_beginner_two_bar_phrase',
+          label: 'Two-bar pulse',
+          reason: 'Keep an even quarter-note pulse across connected bars.',
+        ),
+      ],
     );
 
     _stages['stage_2'] = StageModel(
@@ -1066,6 +1105,24 @@ class LevelRepository {
         explanation:
             'Every note sits under one finger in C position, so keep your wrist steady and avoid shifting.',
       ),
+      drillLinks: const [
+        DrillLink(
+          drillStageId: 'stage_beginner_cde',
+          label: 'C, D and E steps',
+          reason: 'Practise stepwise control in C five-finger position.',
+        ),
+        DrillLink(
+          drillStageId: 'stage_beginner_half_note',
+          label: 'Half-note holds',
+          reason:
+              'Hold each half note for two full beats to steady the closing bar.',
+        ),
+        DrillLink(
+          drillStageId: 'stage_1',
+          label: 'C Major Scale',
+          reason: 'Warm up finger independence across the full C major octave.',
+        ),
+      ],
     );
 
     _stages['stage_3'] = StageModel(
@@ -1083,6 +1140,20 @@ class LevelRepository {
         explanation:
             'Keep the eighth-note pairs even and adjust your hand position comfortably for the octave leap in bar 1.',
       ),
+      drillLinks: const [
+        DrillLink(
+          drillStageId: 'stage_beginner_half_note',
+          label: 'Half-note holds',
+          reason:
+              'Keep a steady two-beat count on the half notes in bars 1, 2, and 4.',
+        ),
+        DrillLink(
+          drillStageId: 'stage_beginner_two_bar_phrase',
+          label: 'Two-bar phrase',
+          reason:
+              'Practise moving cleanly between mixed durations across bars.',
+        ),
+      ],
     );
   }
 
