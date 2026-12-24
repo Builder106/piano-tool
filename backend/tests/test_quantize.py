@@ -266,3 +266,61 @@ def test_detect_meter_duple_subdivisions_default_to_four_four():
         NoteEvent(pitch=65, start=1.75, end=1.95, velocity=70),  # beat 3.5
     ]
     assert detect_meter(events, tempo_bpm=120.0) == (4, 4)
+
+
+def test_quantize_auto_detected_six_eight_scales_tempo_to_eighth_notes():
+    # Dotted-quarter pulse at 120 bpm (0.5s per dotted quarter = 0.5/3 s per eighth).
+    # Auto-detection must place the 6 eighths at beats 0, 1, 2, 3, 4, 5 (no collisions)
+    # and store tempo in beatUnit (eighth-note) BPM so playback preserves real duration.
+    eighth = 0.5 / 3.0
+    events = [
+        NoteEvent(pitch=60, start=0.0 * eighth, end=0.9 * eighth, velocity=85),
+        NoteEvent(pitch=62, start=1.0 * eighth, end=1.9 * eighth, velocity=70),
+        NoteEvent(pitch=64, start=2.0 * eighth, end=2.9 * eighth, velocity=70),
+        NoteEvent(pitch=65, start=3.0 * eighth, end=3.9 * eighth, velocity=80),
+        NoteEvent(pitch=67, start=4.0 * eighth, end=4.9 * eighth, velocity=70),
+        NoteEvent(pitch=69, start=5.0 * eighth, end=5.9 * eighth, velocity=70),
+        NoteEvent(pitch=72, start=6.0 * eighth, end=8.9 * eighth, velocity=85),
+    ]
+
+    level = quantize_notes(events, tempo_bpm=120.0, level_id="auto_6_8", title="Jig")
+
+    assert level.beats_per_measure == 6
+    assert level.beat_unit == 8
+    assert level.tempo == 360
+    assert level.total_measures == 2
+    assert [n.start_beat for n in level.measures[0].notes] == [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
+    assert [n.duration_beats for n in level.measures[0].notes] == [1.0] * 6
+    assert [n.beat_index for n in level.measures[0].notes] == [0, 1, 2, 3, 4, 5]
+    bar1_note = level.measures[1].notes[0]
+    assert bar1_note.measure_index == 1
+    assert bar1_note.start_beat == 6.0
+    assert bar1_note.duration_beats == 3.0
+
+    dumped = level.model_dump(by_alias=True)
+    assert dumped["beatsPerMeasure"] == 6
+    assert dumped["beatUnit"] == 8
+    assert dumped["tempo"] == 360
+
+
+def test_quantize_auto_detected_three_four_waltz_preserves_measure_boundaries():
+    events = [
+        NoteEvent(pitch=48, start=0.0, end=0.5, velocity=95),
+        NoteEvent(pitch=64, start=0.5, end=1.0, velocity=65),
+        NoteEvent(pitch=67, start=1.0, end=1.5, velocity=65),
+        NoteEvent(pitch=53, start=1.5, end=2.0, velocity=95),
+        NoteEvent(pitch=65, start=2.0, end=2.5, velocity=65),
+        NoteEvent(pitch=69, start=2.5, end=3.0, velocity=65),
+        NoteEvent(pitch=48, start=3.0, end=4.5, velocity=95),
+    ]
+
+    level = quantize_notes(events, tempo_bpm=120.0, level_id="auto_3_4", title="Waltz")
+
+    assert level.beats_per_measure == 3
+    assert level.beat_unit == 4
+    assert level.tempo == 120
+    assert level.total_measures == 3
+    assert [n.beat_index for n in level.measures[0].notes] == [0, 1, 2]
+    assert [n.start_beat for n in level.measures[1].notes] == [3.0, 4.0, 5.0]
+    assert level.measures[2].notes[0].start_beat == 6.0
+    assert level.measures[2].notes[0].duration_beats == 3.0

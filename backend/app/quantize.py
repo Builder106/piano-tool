@@ -101,6 +101,10 @@ def quantize_notes(  # noqa: PLR0913
         beats_per_measure = detected_beats
         if beat_unit is None:
             beat_unit = detected_unit
+            if detected_unit == 8 and detected_beats % 3 == 0:
+                # detect_meter interprets tempo_bpm as the compound dotted-quarter
+                # pulse rate, whereas LevelModel stores tempo in beat_unit beats/min.
+                tempo_bpm *= 3
     elif beat_unit is None:
         beat_unit = 8 if beats_per_measure == 6 else 4
 
