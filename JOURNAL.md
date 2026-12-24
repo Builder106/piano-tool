@@ -2,6 +2,16 @@
 
 dev log of architecture decisions, audio/MIDI bugs, and UI overhauls on piano-tool (Strung).
 
+## 2026-12-24
+
+### piece-to-drill links (domain layer)
+
+added optional `DrillLink` entries (`drillStageId`, `label`, `reason`, optional `startMeasure`/`endMeasure`) on `StageModel` with an empty default so legacy JSON stays clean.
+
+reused existing built-in short stages as drills instead of adding a separate drill catalog or genre browser: attached authored links on `stage_beginner_two_bar_phrase`, `stage_1` (`C Major Scale`), `stage_2` (`Ode to Joy`), and `stage_3` (`Mixed Rhythms`), while keeping `imported_*` stages strictly free of drills.
+
+added `PieceDrillsEvaluator` (`lib/engine/piece_drills.dart`) to resolve valid non-imported links, drop self/missing/imported targets and clamped duplicates, surface `primaryDrill`, and construct `DrillReturnTarget` records defaulting to a full-piece return. wired `pieceDrillsProvider` plus `activeDrillReturnProvider` / `drillReturnTargetForStageProvider` via `ActiveDrillReturnNotifier`. left UI screens untouched for human review.
+
 ## 2026-12-23
 
 ### contextual hints and fingering (domain layer)

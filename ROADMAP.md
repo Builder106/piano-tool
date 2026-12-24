@@ -300,9 +300,24 @@ reliability so the interaction is both expressive and accurate.
   `contextualHintsProvider` and `stageContextualHintsVisibleProvider` synced
   with settings. Visual rendering beside the score remains deferred for human
   UI review.
-- [ ] **Piece-to-drill links:** Attach useful short exercises to a piece and
+- [x] **Piece-to-drill links:** Attach useful short exercises to a piece and
   return learners to the full piece afterward. Keep imported pieces distinct
   and defer a broad genre browser until the catalog warrants it.
+  Implemented: `DrillLink` (`drillStageId`, `label`, `reason`, optional
+  `startMeasure`/`endMeasure`) on `StageModel` (backward-compatible with legacy
+  JSON) reuses existing built-in short exercises without introducing a separate
+  drill catalog or genre browser. `LevelRepository` attaches authored drill
+  links to `stage_beginner_two_bar_phrase`, `stage_1` (`C Major Scale`),
+  `stage_2` (`Ode to Joy`), and `stage_3` (`Mixed Rhythms`) while leaving
+  imported pieces free of drills. `PieceDrillsEvaluator`
+  (`lib/engine/piece_drills.dart`) resolves links with prerequisite/completion
+  state, guards against imported/self/missing/duplicate targets, selects a
+  `primaryDrill`, and builds `DrillReturnTarget` routes back to the full
+  piece. `pieceDrillsProvider` (`lib/data/progress_repository.dart`),
+  `activeDrillReturnProvider`, and `drillReturnTargetForStageProvider`
+  (`lib/practice/stage_controller.dart`) expose reactive drill resolution and
+  return-to-piece session state. Visual rendering of drill links and the
+  return button remains deferred for human UI review.
 - [ ] **Broader meter validation:** Check notation, count-in, quantization,
   and scoring together for 3/4 and 6/8 before adding other compound meters.
 - [ ] **Retention and ear training:** Add spaced repetition and interval
