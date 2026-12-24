@@ -318,8 +318,25 @@ reliability so the interaction is both expressive and accurate.
   (`lib/practice/stage_controller.dart`) expose reactive drill resolution and
   return-to-piece session state. Visual rendering of drill links and the
   return button remains deferred for human UI review.
-- [ ] **Broader meter validation:** Check notation, count-in, quantization,
+- [x] **Broader meter validation:** Check notation, count-in, quantization,
   and scoring together for 3/4 and 6/8 before adding other compound meters.
+  Implemented: Validated 3/4 and 6/8 end-to-end across pure engraving, count-in
+  (including loop count-in starting after measure 0), backend quantization, and
+  timed/waiting scoring. Fixed three cross-layer bugs found during validation:
+  (1) `engrave()` (`lib/practice/notation.dart`) now groups beams by 3-beat
+  compound pulse (`[0,1,2] [3,4,5]` in 6/8 instead of pairs of two) and splits
+  compound-meter rests across 3-beat pulse boundaries so rests do not cross
+  the middle of the bar; (2) `StageEngine` (`lib/engine/stage_engine.dart`) and
+  `StageController` (`lib/practice/stage_controller.dart`) now compute and sync
+  `isCountingIn`, `countInBeat`, and `measureIndex: -1` relative to the active
+  loop start threshold (and clear count-in state on `seekToBeat`); and
+  (3) `quantize_notes()` (`backend/app/quantize.py`) converts `tempo_bpm` from
+  the dotted-quarter pulse rate assumed by `detect_meter()` to eighth-note
+  `beatUnit` BPM when auto-detecting compound meters like 6/8 so onsets no
+  longer collapse into colliding beats. Added regression coverage in
+  `test/practice/notation_test.dart`, `test/engine/meter_validation_test.dart`,
+  and `backend/tests/test_quantize.py`. UI rendering (including two-digit time
+  signature glyphs needed before adding 12/8) remains deferred for human review.
 - [ ] **Retention and ear training:** Add spaced repetition and interval
   exercises after phrase attempts and tempo-aware history provide a useful
   foundation. Prefer clear recall goals over streak pressure.

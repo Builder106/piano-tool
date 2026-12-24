@@ -4,6 +4,19 @@ dev log of architecture decisions, audio/MIDI bugs, and UI overhauls on piano-to
 
 ## 2026-12-24
 
+### broader meter validation (3/4 and 6/8)
+
+checked notation, count-in, quantization, and scoring together for 3/4 and 6/8 and fixed three real cross-layer bugs uncovered by the audit:
+
+- **compound beaming & rest splitting (`lib/practice/notation.dart`)**: `engrave()` was beaming by quarter-note beat (`* toQuarters`), which turned 6/8 into `[0,1] [2,3] [4,5]` pairs instead of `[0,1,2] [3,4,5]` compound groups. switched beaming and rest-gap splitting to 3-beat pulse boundaries via `MeterGrouping.isCompound(m.beatsPerMeasure, level.beatUnit)`.
+- **loop count-in & seek state (`lib/engine/stage_engine.dart`, `lib/practice/stage_controller.dart`)**: `StageEngine.countInBeat` and `StageUiState` assumed count-in always happened at `currentBeat < 0.0`, so looping measure 1+ with count-in returned `countInBeat = null` and emitted `measureIndex: 0`. computed count-in relative to `_loop?.start ?? 0.0`, cleared `isCountingIn`/`countInBeat` on `seekToBeat`, guarded non-positive `beatsPerMeasure`, and synced the engine's count-in fields onto `StageUiState`.
+- **auto-detected 6/8 tempo contract (`backend/app/quantize.py`)**: `detect_meter()` treats `tempo_bpm` as the dotted-quarter pulse rate (checking 1/3 and 2/3 subdivisions), while `quantize_notes()` treats `tempo_bpm` as `beatUnit` (eighth-note) BPM. calling `quantize_notes()` on 6/8 audio without an explicit meter collapsed all 6 eighths into beats `0.0..1.5` with collisions. when `detect_meter()` auto-detects a compound meter and `beat_unit` is unset, `quantize_notes()` now multiplies `tempo_bpm` by 3 before quantizing and storing `LevelModel.tempo` (explicit `beats_per_measure`/`beat_unit` callers keep their existing contract).
+
+notes before adding other compound meters (9/8, 12/8):
+- `PaperStaffPainter._paintClefs` renders `_G.timeSig0 + level.beatsPerMeasure` as a single glyph, so two-digit numerators like `12/8` will need multi-digit glyph rendering during human UI review.
+- `StageEngineConfig` hit windows are currently expressed in raw beats (0.1 perfect / 0.5 miss), which is noticeably tighter in wall-clock time for auto-detected 6/8 at 360 eighth-note BPM (~17 ms perfect window vs ~50 ms at 120 quarter-note BPM). decide whether to scale scoring windows by `beatUnit` or keep them per-beat before widening compound meter support.
+- onset-only `detect_meter()` cannot distinguish a 6/8 piece already provided at eighth-note tempo (all integer beats) from 3/4 waltz time without beat-accent grouping.
+
 ### piece-to-drill links (domain layer)
 
 added optional `DrillLink` entries (`drillStageId`, `label`, `reason`, optional `startMeasure`/`endMeasure`) on `StageModel` with an empty default so legacy JSON stays clean.
