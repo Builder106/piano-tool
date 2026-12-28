@@ -123,6 +123,9 @@ void main() {
       expect(e.state.hitCount, 0);
       expect(e.state.score, 0);
       expect(e.state.missCount, 0);
+      expect(e.noteResults, isEmpty);
+      expect(e.attemptDetail, isNull);
+      expect(e.state.attemptDetail, isNull);
       expect(
         e.state.noteStates[0],
         anyOf(NoteState.upcoming, NoteState.active),

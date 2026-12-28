@@ -840,6 +840,7 @@ class StageEngine extends ChangeNotifier {
 
   void _restartLoop({bool initialStart = false}) {
     final loop = _loop!;
+    _attemptDetail = null;
     final states = List<NoteState>.from(_state.noteStates);
     for (var i = 0; i < _allNotes.length; i++) {
       final start = _allNotes[i].startBeat;
@@ -874,6 +875,7 @@ class StageEngine extends ChangeNotifier {
       isCountingIn: _isCountingIn,
       countInBeat: _isCountingIn ? 1 : null,
       noteResults: Map.of(_noteResults),
+      attemptDetail: null,
     );
     if (_practiceMode == PracticeMode.waiting) {
       _syncWaitingPlayheadAndHint();
