@@ -106,16 +106,21 @@ class AppSettings {
   /// [inputCheckKey]. Permission alone never sets it.
   final String? verifiedInput;
 
-  StageEngineConfig toStageEngineConfig() => StageEngineConfig(
-    perfectWindow: toleranceLevel.perfectWindow,
-    goodWindow: toleranceLevel.goodWindow,
-    okayWindow: toleranceLevel.okayWindow,
-    missWindow: toleranceLevel.missWindow,
-    playbackSpeed: defaultPlaybackSpeed,
-    inputLatency: inputLatency,
-    metronomeEnabled: metronomeEnabled,
-    countInEnabled: countInEnabled,
-  );
+  /// [beatUnit] is the note that gets the beat. The windows are set for
+  /// quarter-note beats; a beat of an eighth note is half as long, so it needs
+  /// twice the window for the same forgiveness.
+  StageEngineConfig toStageEngineConfig({int beatUnit = 4}) =>
+      StageEngineConfig(
+        perfectWindow: toleranceLevel.perfectWindow * beatUnit / 4,
+        goodWindow: toleranceLevel.goodWindow * beatUnit / 4,
+        okayWindow: toleranceLevel.okayWindow * beatUnit / 4,
+        missWindow: toleranceLevel.missWindow * beatUnit / 4,
+        playbackSpeed: defaultPlaybackSpeed,
+        inputLatency: inputLatency,
+        // The microphone would hear the click and mark it as a note.
+        metronomeEnabled: metronomeEnabled && !inputSource.usesMicrophone,
+        countInEnabled: countInEnabled,
+      );
 
   AudioEngineConfig toAudioEngineConfig() => AudioEngineConfig(
     minVolumeThreshold: minVolumeThreshold,
@@ -208,6 +213,8 @@ class SettingsRepository {
   static const _inputConfiguredKey = '${_prefix}inputConfigured';
   static const _verifiedInputKey = '${_prefix}verifiedInput';
   static const _inputLatencyKey = '${_prefix}inputLatency';
+  static const _metronomeKey = '${_prefix}metronome';
+  static const _countInKey = '${_prefix}countIn';
   static const _showContextualHintsKey = '${_prefix}showContextualHints';
 
   Future<AppSettings> read() async {
@@ -256,6 +263,8 @@ class SettingsRepository {
           prefs.containsKey(_inputSourceKey),
       verifiedInput: prefs.getString(_verifiedInputKey),
       inputLatency: inputLatency,
+      metronomeEnabled: prefs.getBool(_metronomeKey) ?? false,
+      countInEnabled: prefs.getBool(_countInKey) ?? false,
       showContextualHints: showContextualHints,
     );
   }
@@ -270,6 +279,8 @@ class SettingsRepository {
     await prefs.setString(_inputSourceKey, settings.inputSource.name);
     await prefs.setBool(_inputConfiguredKey, settings.inputConfigured);
     await prefs.setDouble(_inputLatencyKey, settings.inputLatency);
+    await prefs.setBool(_metronomeKey, settings.metronomeEnabled);
+    await prefs.setBool(_countInKey, settings.countInEnabled);
     await prefs.setBool(_showContextualHintsKey, settings.showContextualHints);
     if (settings.verifiedInput != null) {
       await prefs.setString(_verifiedInputKey, settings.verifiedInput!);
@@ -380,6 +391,16 @@ class SettingsNotifier extends Notifier<AppSettings> {
     );
     final repo = ref.read(settingsRepositoryProvider);
     await repo.save(state);
+  }
+
+  Future<void> setMetronome(bool on) async {
+    state = state.copyWith(metronomeEnabled: on);
+    await ref.read(settingsRepositoryProvider).save(state);
+  }
+
+  Future<void> setCountIn(bool on) async {
+    state = state.copyWith(countInEnabled: on);
+    await ref.read(settingsRepositoryProvider).save(state);
   }
 
   Future<void> setShowContextualHints(bool show) async {
