@@ -33,6 +33,7 @@ A blue field, white pages, ink, and a teacher's two pencils.
 | Graphite | `#5B6075` | secondary text on a page |
 | Pencil Blue | `#1F4FE0` | the loop, the next note, ticks, what was right |
 | Pencil Red | `#F0402A` | corrections and the grade; filled buttons with white type at 18 px and up only |
+| Pencil Red, pressed harder | `#D93420` | small filled buttons, whose white type is under 18 px |
 
 Colour never carries a meaning alone: loop, tick, ring and line carry it too.
 No gradients, glass, glows or cream and warm off-white.

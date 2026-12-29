@@ -2,6 +2,35 @@
 
 dev log of architecture decisions, audio/MIDI bugs, and UI overhauls on piano-tool (Strung).
 
+## 2026-12-29
+
+### everything the engine knew, finally on screen
+
+v1.1 to v1.3 had been piling up behind the ui: suggestions, drills, hints, loops, slower speeds, waiting mode, all done and tested, none of it reachable. this pass put it on the pages.
+
+home picks what to play next and says why in one line, and the button opens the piece already set up that way (bars, speed, wait or not). that's `NextStep` -> `PracticePlan` -> `StageController.prepare`. prepare also clears the last visit, because reopening a piece used to show old marks and an old loop :/
+
+practice got one Set up page instead of a row of toggles. four questions, in place of the music while it's stopped, and nothing but Pause and Speed while it plays.
+
+### hit windows are per quarter note now
+
+the 6/8 question from the 24th: windows were in raw beats, so an eighth-note beat at 360 gave about 17 ms for "perfect". they now scale by `beatUnit`, so a quick 6/8 gets the same real time as 4/4.
+
+### ear practice and spaced review
+
+no streaks, on purpose. a learned piece comes back after 1, 3, 7, 14, 30, 60 days and that's it. ear practice starts with a few near notes and opens wider ones as you get them. the mic is off there, so it's allowed to make sound (same reason as on-screen keys and Hear it).
+
+### fixing notes in an added piece
+
+`LevelEdit` works on a copy of the level and undo is just the previous copy. no new model fields. bar lines and tempo still can't be changed.
+
+### small things worth remembering
+
+- white on `#F0402A` is only 3.84:1, so small buttons use `#D93420`. the loops and the grade keep the brighter red.
+- flutter's sampled contrast check lies on settings (short lines in wide boxes), so that screen skips it and `palette_test.dart` checks the real colour pairs.
+- sixteenths ran into each other on the marked page. `closestNotes` widens the staff for quick pieces now.
+- the lesson drawings come from a python script that writes svg, not glaxnimate. the roadmap asked for glaxnimate so i left that box open.
+
 ## 2026-12-24
 
 ### broader meter validation (3/4 and 6/8)

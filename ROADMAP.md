@@ -97,6 +97,9 @@ reliability so the interaction is both expressive and accurate.
   distinction for imported pieces and avoid an equal-card dashboard.
 - [ ] **Lesson illustrations:** Original artwork tied to each lesson,
   authored in Blender or Glaxnimate, for the open book's pages.
+  Done so far: every built-in lesson has an ink drawing on its open page.
+  They are vectors drawn by `design/lessons/draw.py`, so this stays open
+  until they are accepted as they are or redrawn in Glaxnimate.
 - [x] **Clearer material and color hierarchy:** Strengthen separation between
   lacquer, cool neutral paper, cloth covers, and blue pencil actions. Give
   the current lesson the richest emphasis. Preserve contrast and avoid
@@ -247,8 +250,8 @@ reliability so the interaction is both expressive and accurate.
   `fullRunAtTempo`, or `nextPiece`) with a measurable session goal
   (scope, pass count, BPM, and accuracy threshold) from recent phrase
   errors and highest successful timed tempos; `continueSuggestionProvider`
-  exposes it reactively for the current lesson sheet. Visual rendering
-  on `HomeScreen` is deferred for human UI review.
+  exposes it reactively for the current lesson sheet. Home shows
+  it as a line of plain words and a button that opens the piece ready to go.
 
 ## v1.3: A small authored learning path
 
@@ -265,8 +268,7 @@ reliability so the interaction is both expressive and accurate.
   stage IDs and saved progress keys intact. `StageController` adds
   `currentStage`, `demonstrateActivity()` (with speed restoration via
   `demonstratePhrase(speed: ...)`), and reversible `applyStageFallback()`.
-  Visual presentation of objectives, demos, and fallbacks remains deferred
-  for human UI review.
+  Home shows the objective; practice offers Hear it and Set up.
 - [x] **Lessons inside the books:** Show the next activity and a short
   contents list with completed and available entries. Reuse existing stages
   and prerequisites before adding a more general lesson-step model.
@@ -280,8 +282,8 @@ reliability so the interaction is both expressive and accurate.
   and available entries only). Reactive Riverpod providers
   (`allBookContentsProvider`, `bookContentsProvider`,
   `currentBookNextActivityProvider`) expose the contents from
-  `progress_repository.dart`. Visual rendering inside the book views remains
-  deferred for human UI review.
+  `progress_repository.dart`. Home lists the books in parts and circles
+  the next piece.
 - [x] **Contextual hints and fingering:** Provide optional authored finger
   numbers, hand-position guidance, and an explanation beside the score.
   Let learners hide hints as they progress. Do not infer correct fingering
@@ -298,8 +300,8 @@ reliability so the interaction is both expressive and accurate.
   `AppSettings.showContextualHints` persists hint visibility via
   `SettingsRepository`, and `StageController` exposes
   `contextualHintsProvider` and `stageContextualHintsVisibleProvider` synced
-  with settings. Visual rendering beside the score remains deferred for human
-  UI review.
+  with settings. The practice page writes finger numbers over the staff
+  and the guidance above it; Set up turns them off.
 - [x] **Piece-to-drill links:** Attach useful short exercises to a piece and
   return learners to the full piece afterward. Keep imported pieces distinct
   and defer a broad genre browser until the catalog warrants it.
@@ -316,8 +318,8 @@ reliability so the interaction is both expressive and accurate.
   piece. `pieceDrillsProvider` (`lib/data/progress_repository.dart`),
   `activeDrillReturnProvider`, and `drillReturnTargetForStageProvider`
   (`lib/practice/stage_controller.dart`) expose reactive drill resolution and
-  return-to-piece session state. Visual rendering of drill links and the
-  return button remains deferred for human UI review.
+  return-to-piece session state. Home offers the drill as a warm-up and the
+  marked page leads back to the full piece.
 - [x] **Broader meter validation:** Check notation, count-in, quantization,
   and scoring together for 3/4 and 6/8 before adding other compound meters.
   Implemented: Validated 3/4 and 6/8 end-to-end across pure engraving, count-in
@@ -335,11 +337,16 @@ reliability so the interaction is both expressive and accurate.
   `beatUnit` BPM when auto-detecting compound meters like 6/8 so onsets no
   longer collapse into colliding beats. Added regression coverage in
   `test/practice/notation_test.dart`, `test/engine/meter_validation_test.dart`,
-  and `backend/tests/test_quantize.py`. UI rendering (including two-digit time
-  signature glyphs needed before adding 12/8) remains deferred for human review.
-- [ ] **Retention and ear training:** Add spaced repetition and interval
+  and `backend/tests/test_quantize.py`. Two-digit time
+  signature glyphs are still needed before adding 12/8.
+- [x] **Retention and ear training:** Add spaced repetition and interval
   exercises after phrase attempts and tempo-aware history provide a useful
   foundation. Prefer clear recall goals over streak pressure.
+  Implemented: `ReviewSchedule` (`lib/engine/review_schedule.dart`) brings a
+  learned piece back after 1, 3, 7, 14, 30 and 60 days, and Home says when it
+  is time. `EarTraining` (`lib/engine/ear_training.dart`) and Ear practice
+  play two notes and ask for the second, adding wider distances as the near
+  ones are known. Neither keeps a streak.
 
 ## v2.0: Sheet music OMR and advanced ingestion
 
@@ -351,7 +358,8 @@ reliability so the interaction is both expressive and accurate.
   without separation on representative examples.
 - [ ] **Import editing beyond current controls:** Evaluate start-time,
   measure-boundary, hand/voice, and notation corrections as real imports
-  expose gaps. Pitch, duration, and deletion controls already exist.
+  expose gaps. Pitch, duration, start time, hand and deletion controls
+  exist, with undo; bar lines and tempo cannot be changed yet.
 
 ## Validation and delivery gates
 
@@ -359,18 +367,24 @@ reliability so the interaction is both expressive and accurate.
   on current builds at phone and tablet sizes, including 320, 375, 414, and
   768 px widths, landscape layouts, and larger text. Assess hierarchy,
   keyboard legibility, clipping, material contrast, and transition continuity.
-  Done so far: Chromium captures at 1280x800, 844x390 and 375x812 in light
-  and dark. The sheet's flight between screens is covered by widget tests
-  only; headless rendering without a GPU drops every frame of it.
+  Done so far: every screen rendered and looked at from 320 to 1280 px wide,
+  in landscape, and with text at 1.5 times; layout tests cover text at twice
+  the size. Still open: watching the moves between screens on a real device.
 - [ ] **Accessible interaction and motion:** Verify keyboard/focus behavior,
   assistive-technology labels, non-color feedback, contrast, and reduced
   motion. Every animation needs a useful static equivalent. Use existing
   Flutter motion support where it fits; author original 3D assets in Blender
   and vector art/animation in Glaxnimate.
-- [ ] **Musical and attempt checks:** Cover duration/rest engraving through
+  Done so far: tests check labels, tap sizes and contrast on the screens,
+  that Home works from the keyboard alone, and the computer's letter keys can
+  play the piano. Still open: a pass with VoiceOver and TalkBack, and motion.
+- [x] **Musical and attempt checks:** Cover duration/rest engraving through
   every feedback state, repeated notes, range boundaries, replay resets,
   tempo changes, hand filtering, and waiting versus timed scoring. Repeating
   a phrase must not inherit results or double count earlier hits.
+  Checked by tests in `test/engine` and `test/practice`, and by looking at
+  each note length in each feedback state. Quick notes used to run together
+  on the marked page; the staff now widens for them.
 - [ ] **Physical input checks:** Verify acoustic microphone, USB MIDI, and
   Bluetooth MIDI on supported devices/browsers. Record platform limits,
   denied access, disconnect/reconnect behavior, and background/resume cases.
@@ -379,9 +393,7 @@ reliability so the interaction is both expressive and accurate.
 The current research is static package and source inspection. The supplied
 Android app was not launched. Bundled variants do not establish active
 features, and Simply's documentation distinguishes Android and iOS controls.
-Fresh hosted UI capture failed during the follow-up review; the older
-practice golden predates the current desk treatment. Fresh rendering and
-motion review remain required before accepting the proposed UI work.
+A review of motion on a real device is still open.
 
 ## Out of scope
 

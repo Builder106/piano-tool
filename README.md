@@ -5,22 +5,25 @@
 
 # Piano Tool
 
-> **Interactive piano practice tutor with real-time pitch detection.** Scrolls sheet music, listens via your device's microphone, and scores your notes as you play.
+> **A piano lesson book that listens.** It shows the music, hears you play, and marks every note.
 
-## 💡 What is Piano Tool?
+## What is Piano Tool?
 
-When learning to read sheet music at a piano, feedback on the notes and timing can help guide practice.
+Learning to read music is slow when nobody tells you whether that last note was right. Piano Tool gives a beginner that answer on every note, at any time of day.
 
-Piano Tool is designed as an interactive music coach for a tablet or phone. It displays scrolling musical staves and an on-screen keyboard, listens to an acoustic or digital piano through the microphone, and marks notes as correct or missed while tracking timing.
+It opens as a lesson book with eight pieces, starting from middle C. You play on your own piano and the app listens through the microphone or a MIDI cable. If you have no piano, you can tap the keys on the screen or use a computer keyboard.
 
-## Project Status
+- **Find the notes** names the first notes of a new piece and waits while you find each one.
+- **Practice** scrolls the music past a line and circles the key to play next. You can repeat a few bars, slow the piece down, have it wait for you, or hear it first.
+- **The marked page** comes back with a tick under each right note, a red circle around each miss, and one sentence about what to repeat.
+- **Ear practice** plays two notes and asks you to find the second on the keys.
+- **Add a piece** writes down the notes from a recording, an audio file or a YouTube link. You can listen to the result and fix wrong notes before you keep it. The web version leaves this out because it has no import service.
 
-The interface is being redesigned from scratch. On this branch the old
-screens, widgets, theme, art and fonts have been removed, and the app opens to
-a blank screen. What remains is the part that does not depend on how the app
-looks: pitch detection, MIDI input, the stage engine and scoring, levels and
-imports, saved progress and settings, and the stage controller that ties them
-together.
+Home remembers where things went wrong last time and suggests what to play next. A piece you have learned comes back after a day, then after longer gaps, so it stays learned.
+
+## Project status
+
+One codebase builds for the web, iOS, Android and desktop. The microphone, USB MIDI and Bluetooth MIDI paths are tested with synthetic input; checks against real pianos are still open. `ROADMAP.md` lists what is left, and `DESIGN.md` explains how the app looks and why.
 
 ## Where the levels actually come from
 
@@ -33,32 +36,33 @@ of which ever existed, and silently fell back to these same built-in levels
 every time. That dead code path, and the `assets/levels/twinkle_twinkle.json`
 fixture that went with it, are gone.
 
-`LevelRepository` exposes three stages through `getAllStages()`: `stage_1`,
-`stage_2`, and `stage_3`, a C major scale, a simple melody, and a mixed rhythm
-study, with `stage_2` and `stage_3` gated behind their predecessor via
-`prerequisites`. Trust `lib/models/level_models.dart` for the data model and
+`LevelRepository` exposes eight stages through `getAllStages()`. Five short
+beginner lessons come first (`stage_beginner_middle_c` to
+`stage_beginner_two_bar_phrase`), then `stage_1`, `stage_2` and `stage_3`: a C
+major scale, Ode to Joy, and a mixed rhythm study. Each one opens after the one
+before it, through `prerequisites`. Trust `lib/models/level_models.dart` for the data model and
 `lib/data/level_repository.dart` for the actual content.
 
 ## Architecture
 
 ```text
 lib/
-├── main.dart                     App entry; no interface yet
-├── models/                       Freezed data models and JSON serialisation
-│   ├── level_models.dart         LevelNote, LevelMeasure, LevelModel, StageModel
-│   ├── audio_models.dart         PitchEvent, AudioEngineConfig
-│   └── engine_models.dart        NoteState, StageEvent, StageEngineStateModel
-├── data/
-│   ├── level_repository.dart     Hardcoded levels (see the section above)
-│   └── progress_repository.dart  Per-stage score/accuracy, via shared_preferences
-├── audio/
-│   ├── pitch_detector.dart       YIN fundamental frequency estimator
-│   └── audio_engine.dart         Microphone permission and pitch stream
-├── engine/
-│   └── stage_engine.dart         Pitch matching, scoring, playback state
-└── practice/
-    └── stage_controller.dart     Riverpod glue between StageEngine, input and progress
+├── main.dart      App entry and the routes between screens
+├── brand/         Colours, buttons, the page and the pencil loop
+├── home/          The book's contents and what to play next
+├── practice/      Find the notes, practice, set up, the marked page, engraving
+├── ear/           Ear practice
+├── pieces/        All pieces, adding a piece, correcting its notes
+├── settings/      How you play, speed and marking
+├── engine/        Scoring and coaching rules, with no Flutter widgets
+├── audio/         Microphone, pitch detection and the piano tone
+├── services/      MIDI and on-screen key input
+├── data/          Levels, progress, settings, ear practice and imports
+└── models/        Freezed data models and JSON serialisation
 ```
+
+`lib/practice/stage_controller.dart` ties the engine, the input and saved
+progress together for the practice screens.
 
 ## The data model
 
@@ -97,18 +101,13 @@ matching accuracy is a property of the scoring engine, not of detection.
 
 ## Building and testing
 
-Flutter tests and analysis run on the Linux ARM64 verifier, not on the
-development Mac. Android APK packaging and emulator checks run in the pinned
-x86_64 GitHub Actions job, so no build artifacts land locally.
-
 ```bash
-verify-on-vm "<path to this repo>" "flutter test"
-verify-on-vm "<path to this repo>" "flutter analyze --no-fatal-infos"
+flutter pub get
+flutter analyze --no-fatal-infos
+flutter test
 ```
 
-The current suite is verified in CI and on the remote Linux ARM64 verifier.
-Run the complete Flutter suite and analyzer with the commands above. Release
-builds require an explicit `INGESTION_API_BASE_URL` and
+Release builds require an explicit `INGESTION_API_BASE_URL` and
 `INGESTION_API_TOKEN`; release builds require the API URL to use HTTPS.
 
 The ingestion backend is a persistent FastAPI service with a separate worker.
@@ -118,12 +117,8 @@ is unauthenticated and `/ready` checks runtime dependencies.
 
 ## Platform notes
 
-Android needs `RECORD_AUDIO` and a minimum SDK of 24. iOS needs
-`NSMicrophoneUsageDescription` and iOS 12.
+Android needs `RECORD_AUDIO`. iOS needs `NSMicrophoneUsageDescription` and
+iOS 15.
 
 Android build tooling does not ship for Linux ARM64. The GitHub Actions Android
 job builds `piano-tool-debug-apk` and smoke-tests it on an x86_64 emulator.
-
-## Still to build
-
-The whole interface: home, import and review, practice, results and settings.
