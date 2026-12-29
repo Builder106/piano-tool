@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../brand/palette.dart';
 import '../brand/pencil_loop.dart';
+import '../brand/pressable.dart';
 import '../models/engine_models.dart';
 import '../models/level_models.dart';
 import 'notation.dart';
@@ -35,6 +36,20 @@ abstract final class _G {
 /// Spaces between the bottom line of one staff and the top line of the next.
 const _staffGap = 5.0;
 
+/// How near two notes ever come, in beats, so that a piece with quick notes
+/// can be written wide enough for them not to run together.
+double closestNotes(List<LevelNote> notes) {
+  final starts = {
+    for (final n in notes)
+      if (!n.isRest) n.startBeat,
+  }.toList()..sort();
+  var gap = 1.0;
+  for (var i = 1; i < starts.length; i++) {
+    gap = math.min(gap, starts[i] - starts[i - 1]);
+  }
+  return math.max(gap, 0.25);
+}
+
 /// Where the staves sit and how fast they move, derived from the space they
 /// have.
 class StaffLayout {
@@ -48,8 +63,16 @@ class StaffLayout {
     required this.areaBottom,
   });
 
-  factory StaffLayout.fit(Rect area, {double leftInset = 0, int staves = 1}) {
-    final space = (area.height / (staves == 1 ? 15 : 24)).clamp(8.0, 26.0);
+  factory StaffLayout.fit(
+    Rect area, {
+    double leftInset = 0,
+    int staves = 1,
+    double closest = 1,
+  }) {
+    // A narrow page gets smaller music, so there is always a bar to read ahead.
+    final space = math
+        .min(area.height / (staves == 1 ? 15 : 24), area.width / 34)
+        .clamp(8.0, 26.0);
     final system = (staves * 4 + (staves - 1) * _staffGap) * space;
     final top = area.top + area.height * 0.5 - system / 2;
     final clefRight = leftInset + 16 + space * (staves > 1 ? 7.6 : 6.4);
@@ -59,7 +82,7 @@ class StaffLayout {
       staves: staves,
       strikeX: math.max(area.width * 0.3, clefRight + space * 3),
       clefRight: clefRight,
-      pxPerBeat: space * 5.2,
+      pxPerBeat: space * math.max(5.2, 1.8 / closest),
       areaBottom: area.bottom,
     );
   }
@@ -117,7 +140,10 @@ class PaperStaffPainter extends CustomPainter {
     required this.noteStates,
     required this.currentBeat,
     required this.layout,
-    this.loopMeasure,
+    this.bars,
+    this.fingers = const {},
+    this.quiet = const {},
+    this.selected,
     this.showStrike = true,
   });
 
@@ -128,8 +154,17 @@ class PaperStaffPainter extends CustomPainter {
   final double currentBeat;
   final StaffLayout layout;
 
-  /// The bar playing on repeat, drawn with a blue band.
-  final int? loopMeasure;
+  /// The first and last bar being repeated, shaded blue together.
+  final (int, int)? bars;
+
+  /// The finger for each note, by note index, written above the staff.
+  final Map<int, int> fingers;
+
+  /// Notes that belong to the hand not being practised, drawn faint.
+  final Set<int> quiet;
+
+  /// A note picked for correcting, circled.
+  final int? selected;
 
   /// Whether to draw the strike line; a still preview has none.
   final bool showStrike;
@@ -170,11 +205,11 @@ class PaperStaffPainter extends CustomPainter {
       (m) => m.index == index,
       orElse: () => level.measures[index.clamp(0, level.measures.length - 1)],
     );
-    return (
-      layout.beatX(m.startBeat, currentBeat),
-      layout.beatX(m.startBeat + m.beatsPerMeasure, currentBeat),
-    );
+    return (_barX(m.startBeat), _barX(m.startBeat + m.beatsPerMeasure));
   }
+
+  /// A barline stands a little before the first note of its bar.
+  double _barX(double beat) => layout.beatX(beat, currentBeat) - _s * 0.6;
 
   void _paintLines(Canvas canvas, Size size) {
     final ink = Paint()
@@ -189,10 +224,17 @@ class PaperStaffPainter extends CustomPainter {
     }
   }
 
-  /// A bar repeated on purpose is shaded blue between its barlines.
+  /// From the start of the first repeated bar to the end of the last.
+  (double, double)? get _barSpan => switch (bars) {
+    (final a, final b) => (_measureSpan(a).$1, _measureSpan(b).$2),
+    null => null,
+  };
+
+  /// Bars repeated on purpose are shaded blue between their barlines.
   void _paintLoopBand(Canvas canvas) {
-    if (loopMeasure == null) return;
-    final (x0, x1) = _measureSpan(loopMeasure!);
+    final span = _barSpan;
+    if (span == null) return;
+    final (x0, x1) = span;
     canvas.drawRect(
       Rect.fromLTRB(
         x0,
@@ -205,13 +247,13 @@ class PaperStaffPainter extends CustomPainter {
   }
 
   void _paintBars(Canvas canvas, Size size) {
-    final looped = loopMeasure == null ? null : _measureSpan(loopMeasure!);
-    final bars = <double>{
+    final looped = _barSpan;
+    final lines = <double>{
       for (final m in level.measures) m.startBeat,
       for (final m in level.measures) m.startBeat + m.beatsPerMeasure,
     };
-    for (final beat in bars) {
-      final x = layout.beatX(beat, currentBeat);
+    for (final beat in lines) {
+      final x = _barX(beat);
       if (x < layout.clefRight || x > size.width + _s) continue;
       final edge =
           looped != null &&
@@ -229,7 +271,8 @@ class PaperStaffPainter extends CustomPainter {
   void _paintStrike(Canvas canvas) {
     final x = layout.strikeX;
     canvas.drawLine(
-      Offset(x, layout.systemTop - _s * 2.5),
+      // Finger numbers sit above the staff, so the line stops short of them.
+      Offset(x, layout.systemTop - _s * (fingers.isEmpty ? 2.5 : 0.6)),
       Offset(x, layout.systemBottom + _s * 2.5),
       Paint()
         ..color = Palette.pencilBlue
@@ -239,6 +282,7 @@ class PaperStaffPainter extends CustomPainter {
   }
 
   Color _noteColor(int noteIndex) {
+    if (quiet.contains(noteIndex)) return Palette.faint;
     final state = noteIndex < noteStates.length
         ? noteStates[noteIndex]
         : NoteState.upcoming;
@@ -431,8 +475,9 @@ class PaperStaffPainter extends CustomPainter {
         }
       }
       _glyph(canvas, head, Offset(u.x, y), color);
-      if (piece.noteIndex! < noteStates.length &&
-          noteStates[piece.noteIndex!] == NoteState.active) {
+      if (piece.noteIndex == selected ||
+          (piece.noteIndex! < noteStates.length &&
+              noteStates[piece.noteIndex!] == NoteState.active)) {
         _loop(
           canvas,
           Offset(u.x + headW / 2, y),
@@ -456,6 +501,7 @@ class PaperStaffPainter extends CustomPainter {
         _paintMark(canvas, state, u, k, y, headW);
       }
     }
+    _paintFingers(canvas, u, ys.reduce(math.min), headW);
     if (written.value == NoteValue.whole) return;
     final color = _noteColor(u.pieces.first.noteIndex!);
     final sx = u.up ? u.x + headW - s * 0.06 : u.x + s * 0.06;
@@ -483,6 +529,43 @@ class PaperStaffPainter extends CustomPainter {
       if (flag != null) _glyph(canvas, flag, Offset(sx - s * 0.06, end), color);
     }
   }
+
+  /// Finger numbers above the staff, clear of the stem, lowest note's first.
+  void _paintFingers(Canvas canvas, _Unit u, double headTop, double headW) {
+    final s = _s;
+    final stemTop = u.written.value == NoteValue.whole || !u.up
+        ? headTop
+        : (u.stemEnd ?? headTop - s * 3.5);
+    var y = math.min(stemTop, layout.lineY(u.staff, 4)) - s * 1.5;
+    for (final piece in u.pieces) {
+      final finger = fingers[piece.noteIndex];
+      if (finger == null || piece.tiedFromPrevious) continue;
+      final active =
+          piece.noteIndex! < noteStates.length &&
+          noteStates[piece.noteIndex!] == NoteState.active;
+      final color = active ? Palette.pencilBlue : Palette.graphite;
+      final tp = _fingerText.putIfAbsent(
+        (finger, s, color.toARGB32()),
+        () => TextPainter(
+          text: TextSpan(
+            text: '$finger',
+            style: TextStyle(
+              fontFamily: Fonts.ui,
+              fontSize: s * 1.35,
+              height: 1,
+              color: color,
+              fontVariations: const [FontVariation('wght', 700)],
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout(),
+      );
+      tp.paint(canvas, Offset(u.x + (headW - tp.width) / 2, y - tp.height / 2));
+      y -= s * 1.5;
+    }
+  }
+
+  static final _fingerText = <(int, double, int), TextPainter>{};
 
   void _paintTie(
     Canvas canvas,
@@ -628,19 +711,23 @@ class PaperStaffPainter extends CustomPainter {
         color,
       );
       final x = left + s * 3.9;
-      _glyph(
-        canvas,
-        _G.timeSig0 + level.beatsPerMeasure,
-        Offset(x, layout.stepY(staff, 6)),
-        color,
-      );
-      _glyph(
-        canvas,
-        _G.timeSig0 + level.beatUnit,
-        Offset(x, layout.stepY(staff, 2)),
-        color,
-      );
+      _number(canvas, level.beatsPerMeasure, x, layout.stepY(staff, 6), color);
+      _number(canvas, level.beatUnit, x, layout.stepY(staff, 2), color);
     }
+  }
+
+  /// A time signature number. Two digits, as in 12/8, are set closer and
+  /// smaller so they stay in the same column.
+  void _number(Canvas canvas, int value, double x, double y, Color color) {
+    final digits = '$value'.codeUnits;
+    canvas.save();
+    canvas.translate(x, y);
+    if (digits.length > 1) canvas.scale(0.62, 1);
+    for (final (i, d) in digits.indexed) {
+      final glyph = _G.timeSig0 + d - 0x30;
+      _glyph(canvas, glyph, Offset(i * _s * 1.7, 0), color);
+    }
+    canvas.restore();
   }
 
   /// SMuFL glyphs sit on their baseline, and the font's em is four spaces.
@@ -672,7 +759,11 @@ class PaperStaffPainter extends CustomPainter {
   bool shouldRepaint(PaperStaffPainter old) =>
       old.currentBeat != currentBeat ||
       old.noteStates != noteStates ||
-      old.loopMeasure != loopMeasure ||
+      old.bars != bars ||
+      old.fingers != fingers ||
+      old.quiet.length != quiet.length ||
+      old.selected != selected ||
+      old.layout.pxPerBeat != layout.pxPerBeat ||
       old.layout.space != layout.space;
 }
 
@@ -693,12 +784,14 @@ class StaticStaff extends StatelessWidget {
     required this.notes,
     required this.noteStates,
     this.fitWhole = false,
+    this.quiet = const {},
   });
 
   final LevelModel level;
   final List<LevelNote> notes;
   final List<NoteState> noteStates;
   final bool fitWhole;
+  final Set<int> quiet;
 
   @override
   Widget build(BuildContext context) {
@@ -711,10 +804,18 @@ class StaticStaff extends StatelessWidget {
           staves: clefs.length,
         );
         var pxPerBeat = base.pxPerBeat;
+        var width = box.maxWidth;
         if (fitWhole) {
           final beats = level.totalMeasures * level.beatsPerMeasure;
           final room = box.maxWidth - base.clefRight - base.space * 3;
           if (beats > 0) pxPerBeat = math.min(pxPerBeat, room / beats);
+          // Any tighter and the notes run into each other, so a long piece
+          // scrolls sideways instead.
+          final tightest = base.space * 1.45 / closestNotes(notes);
+          if (pxPerBeat < tightest) {
+            pxPerBeat = tightest;
+            width = base.clefRight + base.space * 3 + beats * pxPerBeat;
+          }
         }
         final layout = StaffLayout(
           space: base.space,
@@ -727,8 +828,8 @@ class StaticStaff extends StatelessWidget {
         );
         // Beat zero sits a little right of the clef.
         final firstBeatX = layout.clefRight + layout.space * 2.5;
-        return CustomPaint(
-          size: box.biggest,
+        final staff = CustomPaint(
+          size: Size(width, box.maxHeight),
           painter: PaperStaffPainter(
             level: level,
             clefs: clefs,
@@ -736,7 +837,151 @@ class StaticStaff extends StatelessWidget {
             noteStates: noteStates,
             currentBeat: (layout.strikeX - firstBeatX) / pxPerBeat,
             layout: layout,
+            quiet: quiet,
             showStrike: false,
+          ),
+        );
+        return width > box.maxWidth
+            ? SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: staff,
+              )
+            : staff;
+      },
+    );
+  }
+}
+
+/// The whole piece written out on one long line that scrolls sideways, whose
+/// bars or notes can be picked by tapping them.
+class PickingStaff extends StatelessWidget {
+  const PickingStaff({
+    super.key,
+    required this.level,
+    required this.notes,
+    this.bars,
+    this.onBar,
+    this.selected,
+    this.onNote,
+  });
+
+  final LevelModel level;
+  final List<LevelNote> notes;
+
+  /// The bars picked, shaded blue.
+  final (int, int)? bars;
+  final ValueChanged<int>? onBar;
+
+  /// The note picked, circled.
+  final int? selected;
+  final ValueChanged<int>? onNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final clefs = stavesFor(level);
+    final engraved = engrave(level, notes);
+    final beats = (level.totalMeasures * level.beatsPerMeasure).toDouble();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final base = StaffLayout.fit(
+          Offset.zero & box.biggest,
+          staves: clefs.length,
+        );
+        final s = base.space;
+        final start = base.clefRight + s * 2.5;
+        // Close enough to read ahead, and never narrower than the page.
+        final px = math.max(
+          s * math.max(3.4, 1.6 / closestNotes(notes)),
+          (box.maxWidth - start - s * 2) / beats,
+        );
+        final width = start + beats * px + s * 2;
+        final layout = StaffLayout(
+          space: s,
+          firstBottomLineY: base.firstBottomLineY,
+          staves: base.staves,
+          strikeX: start,
+          clefRight: base.clefRight,
+          pxPerBeat: px,
+          areaBottom: base.areaBottom,
+        );
+        void tap(Offset at) {
+          if (onNote case final pick? when notes.isNotEmpty) {
+            var best = 0;
+            var nearest = double.infinity;
+            for (final e in engraved) {
+              if (e.isRest) continue;
+              final step = staffStep(e.midi!, clefs[e.staff], alter: e.alter);
+              final head = Offset(
+                layout.beatX(e.beat, 0) + s * 0.6,
+                layout.stepY(e.staff, step),
+              );
+              final away = (head - at).distanceSquared;
+              if (away < nearest) {
+                nearest = away;
+                best = e.noteIndex!;
+              }
+            }
+            pick(best);
+          } else if (onBar case final pick?) {
+            final beat = layout.xBeat(at.dx, 0);
+            pick(
+              (beat / level.beatsPerMeasure).floor().clamp(
+                0,
+                level.totalMeasures - 1,
+              ),
+            );
+          }
+        }
+
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: GestureDetector(
+            onTapUp: (d) => tap(d.localPosition),
+            behavior: HitTestBehavior.opaque,
+            child: SizedBox(
+              width: math.max(width, box.maxWidth),
+              height: box.maxHeight,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CustomPaint(
+                    painter: PaperStaffPainter(
+                      level: level,
+                      clefs: clefs,
+                      engraved: engraved,
+                      noteStates: const [],
+                      currentBeat: 0,
+                      layout: layout,
+                      bars: bars,
+                      selected: selected,
+                      showStrike: false,
+                    ),
+                  ),
+                  // One button a bar, for the keyboard and screen readers;
+                  // touch goes through the tap above.
+                  if (onBar case final pick?)
+                    for (var i = 0; i < level.totalMeasures; i++)
+                      Positioned(
+                        left:
+                            layout.beatX(
+                              (i * level.beatsPerMeasure).toDouble(),
+                              0,
+                            ) -
+                            s * 0.6,
+                        width: px * level.beatsPerMeasure,
+                        top: 0,
+                        bottom: 0,
+                        child: Pressable(
+                          label: 'Bar ${i + 1}',
+                          selected:
+                              bars != null && i >= bars!.$1 && i <= bars!.$2,
+                          onPressed: () => pick(i),
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
+                ],
+              ),
+            ),
           ),
         );
       },

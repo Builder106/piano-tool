@@ -28,11 +28,19 @@ class BookPage extends StatelessWidget {
     required this.title,
     required this.child,
     this.onBack,
+    this.foot,
+    this.wide = false,
   });
 
   final String title;
   final Widget child;
   final VoidCallback? onBack;
+
+  /// Something that sits on the field under the page, such as a keyboard.
+  final Widget? foot;
+
+  /// Whether the page's content may use its whole width.
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -83,12 +91,15 @@ class BookPage extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 820),
+                    constraints: BoxConstraints(
+                      maxWidth: wide ? double.infinity : 820,
+                    ),
                     child: child,
                   ),
                 ),
               ),
             ),
+            ?foot,
           ],
         ),
       ),

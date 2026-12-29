@@ -59,6 +59,18 @@ final audioPitchStreamProvider = StreamProvider<PitchEvent>(
   (ref) => ref.watch(audioEngineProvider).pitchStream,
 );
 
+/// What to practise when a piece is opened for a reason, such as one hard bar
+/// at half speed.
+class PracticePlan {
+  const PracticePlan({this.bars, this.speed, this.mode, this.hand});
+
+  /// First and last bar, zero-based and inclusive. Null for the whole piece.
+  final (int, int)? bars;
+  final double? speed;
+  final PracticeMode? mode;
+  final HandSelection? hand;
+}
+
 /// Everything the practice screen can show, in one immutable value.
 class StageUiState {
   const StageUiState({
@@ -96,6 +108,7 @@ class StageUiState {
     this.stageHint,
     this.isImported = false,
     this.showContextualHints = true,
+    this.chosenBars,
   }) : _loopMeasure = loopMeasure,
        _isCountingIn = isCountingIn,
        _countInBeat = countInBeat;
@@ -185,6 +198,13 @@ class StageUiState {
     isImported: isImported,
     handSelection: handSelection,
   );
+
+  /// The bars the learner has picked to repeat, or null for the whole piece.
+  /// Unlike [loopRange] this is set before anything plays.
+  final (int, int)? chosenBars;
+
+  /// Whether the note at [index] belongs to the hand being practised.
+  bool isInHand(int index) => handSelection.matchesNote(notes[index]);
 
   /// Whether a difficult measure range is available for targeted practice.
   bool get hasDifficultRange => difficultMeasureRange != null;
@@ -392,6 +412,8 @@ class StageUiState {
     bool clearStageHint = false,
     bool? isImported,
     bool? showContextualHints,
+    (int, int)? chosenBars,
+    bool clearChosenBars = false,
   }) {
     final effectiveRange = clearLoop
         ? null
@@ -453,6 +475,7 @@ class StageUiState {
       stageHint: clearStageHint ? null : (stageHint ?? this.stageHint),
       isImported: isImported ?? this.isImported,
       showContextualHints: showContextualHints ?? this.showContextualHints,
+      chosenBars: clearChosenBars ? null : (chosenBars ?? this.chosenBars),
     );
   }
 }
@@ -488,6 +511,9 @@ class StageController extends StateNotifier<StageUiState> {
   final List<StageModel> allStages;
   final double difficultyAccuracyThreshold;
   final int repeatedAttemptsThreshold;
+
+  /// The speed a piece opens at when nothing else asks for one.
+  double openingSpeed = 1.0;
   int _consecutiveUnsuccessfulAttempts = 0;
   double? _preDemoSpeed;
   PracticeMode? _preFallbackMode;
@@ -811,6 +837,61 @@ class StageController extends StateNotifier<StageUiState> {
     await _progress.setLastPlayed(_stageId);
   }
 
+  /// Opens the piece afresh, ready for [plan]. The controller outlives the
+  /// practice screen, so without this the last visit's marks, bars and speed
+  /// would still be there.
+  void prepare([PracticePlan plan = const PracticePlan()]) {
+    if (_disposed || !mounted) return;
+    if (state.isDemonstrating) stopDemonstration();
+    _syncEngineEvents = true;
+    _engine.reset();
+    _preFallbackMode = null;
+    _consecutiveUnsuccessfulAttempts = 0;
+    _engine.setPracticeMode(plan.mode ?? PracticeMode.timed);
+    final hand = plan.hand ?? HandSelection.both;
+    _engine.setHandSelection(
+      supportedHands.contains(hand) ? hand : supportedHands.first,
+    );
+    setSpeed(plan.speed ?? openingSpeed);
+    _clearSounding();
+    _sync();
+    state = state.copyWith(
+      clearLoop: true,
+      clearChosenBars: true,
+      clearAssistanceOffer: true,
+      clearAppliedAssistance: true,
+      consecutiveUnsuccessfulAttempts: 0,
+      clearDifficultMeasureRange: true,
+      clearSpecificObservation: true,
+      isAbandonedOrEmpty: false,
+      clearNextStageId: true,
+      clearNextStageTitle: true,
+    );
+    if (plan.bars case (final a, final b)?) chooseBars((a, b));
+  }
+
+  /// Picks the bars to repeat, or the whole piece with null, without playing.
+  void chooseBars((int, int)? bars) {
+    final count = state.level.measures.length;
+    if (bars == null || count == 0) {
+      state = state.copyWith(clearChosenBars: true);
+      return;
+    }
+    final first = bars.$1.clamp(0, count - 1);
+    final last = bars.$2.clamp(first, count - 1);
+    state = first == 0 && last == count - 1
+        ? state.copyWith(clearChosenBars: true)
+        : state.copyWith(chosenBars: (first, last));
+  }
+
+  /// Starts what has been chosen: the picked bars over and over, or the piece.
+  Future<void> begin() async {
+    final bars = state.chosenBars;
+    if (bars == null) return start();
+    loopRange(bars.$1, bars.$2);
+    await _progress.setLastPlayed(_stageId).catchError((_) {});
+  }
+
   void pause() {
     _syncEngineEvents = true;
     _engine.pause();
@@ -832,6 +913,7 @@ class StageController extends StateNotifier<StageUiState> {
     final bool notifyState = true,
     final bool syncState = true,
   }) {
+    if (_disposed || !mounted) return;
     if (state.isDemonstrating) {
       _engine.stopDemonstration();
       unawaited(_synth.stop());
@@ -934,10 +1016,15 @@ class StageController extends StateNotifier<StageUiState> {
     final startBeat = mStart.startBeat;
     final endBeat = mEnd.startBeat + mEnd.beatsPerMeasure;
 
+    if (state.isDemonstrating) stopDemonstration();
     _syncEngineEvents = true;
     _engine.playLoop(startBeat, endBeat);
     _sync();
-    state = state.copyWith(loopMeasure: start, loopRange: (start, end));
+    state = state.copyWith(
+      loopMeasure: start,
+      loopRange: (start, end),
+      chosenBars: (start, end),
+    );
   }
 
   /// Stops looping and returns to the start of the piece.
@@ -946,7 +1033,7 @@ class StageController extends StateNotifier<StageUiState> {
     _engine.reset();
     _clearSounding(notify: false);
     _sync();
-    state = state.copyWith(clearLoop: true);
+    state = state.copyWith(clearLoop: true, clearChosenBars: true);
   }
 
   /// Demonstrates a selected phrase using the synthesizer without scoring.
@@ -970,9 +1057,9 @@ class StageController extends StateNotifier<StageUiState> {
     if (startMeasure != null && endMeasure != null) {
       startIdx = startMeasure.clamp(0, measures.length - 1);
       endIdx = endMeasure.clamp(startIdx, measures.length - 1);
-    } else if (state.loopRange != null) {
-      startIdx = state.loopRange!.$1.clamp(0, measures.length - 1);
-      endIdx = state.loopRange!.$2.clamp(startIdx, measures.length - 1);
+    } else if (state.loopRange ?? state.chosenBars case (final a, final b)?) {
+      startIdx = a.clamp(0, measures.length - 1);
+      endIdx = b.clamp(startIdx, measures.length - 1);
     } else {
       startIdx = 0;
       endIdx = measures.length - 1;
@@ -1340,7 +1427,7 @@ final stageControllerProvider =
       final synth = ref.read(audioSynthesizerProvider);
       final engine = StageEngine(
         level: stage.level,
-        config: settings.toStageEngineConfig(),
+        config: settings.toStageEngineConfig(beatUnit: stage.level.beatUnit),
       );
       final controller = StageController(
         engine,
@@ -1368,7 +1455,7 @@ final stageControllerProvider =
         synth: synth,
         selectedInputSource: settings.inputSource,
         allStages: stages,
-      );
+      )..openingSpeed = settings.defaultPlaybackSpeed;
 
       // Pitch events only flow once permission was granted; the gate makes sure
       // the screen is not reachable before then.
@@ -1406,9 +1493,16 @@ final stageControllerProvider =
         next.whenOrNull(data: controller.onPitch);
       }, fireImmediately: true);
 
+      ref.listen(settingsProvider.select((s) => s.inputSource), (_, next) {
+        controller.updateSelectedInputSource(next);
+        controller.setMetronome(
+          ref.read(settingsProvider).metronomeEnabled && !next.usesMicrophone,
+        );
+      });
+
       ref.listen(
-        settingsProvider.select((s) => s.inputSource),
-        (_, next) => controller.updateSelectedInputSource(next),
+        settingsProvider.select((s) => s.defaultPlaybackSpeed),
+        (_, next) => controller.openingSpeed = next,
       );
 
       ref.listen(

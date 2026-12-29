@@ -28,6 +28,7 @@ class RunSummary {
     this.isAbandonedOrEmpty = false,
     this.nextStageId,
     this.nextStageTitle,
+    this.waited = false,
   });
 
   factory RunSummary.of(
@@ -39,6 +40,7 @@ class RunSummary {
     List<StageModel> allStages = const [],
     Map<String, dynamic> progress = const {},
     String? currentStageId,
+    bool waited = false,
   }) {
     var right = 0;
     final misses = <int, int>{};
@@ -122,6 +124,7 @@ class RunSummary {
       isAbandonedOrEmpty: obs.isAbandonedOrEmpty,
       nextStageId: obs.nextStageId,
       nextStageTitle: obs.nextStageTitle,
+      waited: waited,
     );
   }
 
@@ -168,6 +171,10 @@ class RunSummary {
   /// Next available stage title if attempt succeeded.
   final String? nextStageTitle;
 
+  /// Whether the music waited for each note, so nothing could be missed and
+  /// nothing was said about timing.
+  final bool waited;
+
   /// Whether attempt detail was preserved in this summary.
   bool get hasAttemptDetail => attemptDetail != null || noteResults.isNotEmpty;
 
@@ -189,6 +196,7 @@ class RunSummary {
 
   String get headline {
     if (isAbandonedOrEmpty) return 'Attempt not completed.';
+    if (waited) return 'You found every note.';
     if (missed == 0) return 'Every note right first time.';
     return missed == 1
         ? 'One note needed another go.'
@@ -197,6 +205,7 @@ class RunSummary {
 
   String get advice {
     if (isAbandonedOrEmpty) return '';
+    if (waited) return 'Now try it with the beat, as slowly as you like.';
     if (specificObservation != null && specificObservation!.isNotEmpty) {
       return specificObservation!;
     }
@@ -217,6 +226,10 @@ class ResultsPage extends StatelessWidget {
     required this.onPractise,
     this.onPractiseRange,
     this.onNextStage,
+    this.nextTitle,
+    this.isReturn = false,
+    this.onInTime,
+    this.slower,
     required this.onAgain,
     required this.onDone,
   });
@@ -227,7 +240,18 @@ class ResultsPage extends StatelessWidget {
   final Widget staff;
   final void Function(int bar) onPractise;
   final void Function(int startBar, int endBar)? onPractiseRange;
+
+  /// Opens [nextTitle]: the next piece, or with [isReturn] the piece this was
+  /// a warm-up for.
   final VoidCallback? onNextStage;
+  final String? nextTitle;
+  final bool isReturn;
+
+  /// Plays it again keeping the beat, after a run that waited.
+  final VoidCallback? onInTime;
+
+  /// Help worth offering after a hard run.
+  final ({String label, VoidCallback onPressed})? slower;
   final VoidCallback onAgain;
   final VoidCallback onDone;
 
@@ -238,110 +262,133 @@ class ResultsPage extends StatelessWidget {
     final range = summary.difficultMeasureRange;
     final adviceText = summary.advice;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(40 * u, 8 * u, 40 * u, 20 * u),
-      child: Column(
-        children: [
-          Expanded(flex: 5, child: staff),
-          Expanded(
-            flex: 6,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                _Grade(summary: summary, u: u),
-                SizedBox(width: 48 * u),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          summary.headline,
-                          style: TextStyle(
-                            fontFamily: Fonts.ui,
-                            fontSize: 30 * u,
-                            height: 1.1,
-                            color: Palette.ink,
-                            fontVariations: const [FontVariation('wght', 800)],
-                          ),
-                        ),
-                        if (adviceText.isNotEmpty) ...[
-                          SizedBox(height: 8 * u),
-                          Text(
-                            adviceText,
-                            style: TextStyle(
-                              fontFamily: Fonts.ui,
-                              fontSize: 20 * u,
-                              height: 1.35,
-                              color: Palette.graphite,
-                            ),
-                          ),
-                        ],
-                        SizedBox(height: 22 * u),
-                        Wrap(
-                          spacing: 14 * u,
-                          runSpacing: 12 * u,
-                          children: [
-                            if (!summary.isAbandonedOrEmpty) ...[
-                              if (range != null)
-                                StartButton(
-                                  label: range.$1 == range.$2
-                                      ? 'Practise bar ${range.$1 + 1}'
-                                      : 'Practise bars ${range.$1 + 1}–${range.$2 + 1}',
-                                  onPressed: () {
-                                    if (onPractiseRange != null) {
-                                      onPractiseRange!(range.$1, range.$2);
-                                    } else {
-                                      onPractise(range.$1);
-                                    }
-                                  },
-                                )
-                              else if (bar != null)
-                                StartButton(
-                                  label: 'Practise bar ${bar + 1}',
-                                  onPressed: () => onPractise(bar),
-                                )
-                              else if (onNextStage != null)
-                                StartButton(
-                                  label: summary.nextStageTitle != null
-                                      ? 'Next piece: ${summary.nextStageTitle}'
-                                      : 'Next piece',
-                                  onPressed: onNextStage,
-                                ),
-                            ],
-                            QuietButton(
-                              label: 'Play again',
-                              onPressed: onAgain,
-                            ),
-                            QuietButton(
-                              label: 'Back to pieces',
-                              onPressed: onDone,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+    final grade = Grade(right: summary.right, total: summary.total);
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          summary.headline,
+          style: TextStyle(
+            fontFamily: Fonts.ui,
+            fontSize: 30 * u,
+            height: 1.1,
+            color: Palette.ink,
+            fontVariations: const [FontVariation('wght', 800)],
+          ),
+        ),
+        if (adviceText.isNotEmpty) ...[
+          SizedBox(height: 8 * u),
+          Text(
+            adviceText,
+            style: TextStyle(
+              fontFamily: Fonts.ui,
+              fontSize: 20 * u,
+              height: 1.35,
+              color: Palette.graphite,
             ),
           ),
         ],
-      ),
+        SizedBox(height: 22 * u),
+        Wrap(
+          spacing: 14 * u,
+          runSpacing: 12 * u,
+          children: [
+            ?_first(range, bar),
+            if (slower case final help?)
+              QuietButton(label: help.label, onPressed: help.onPressed),
+            QuietButton(label: 'Play again', onPressed: onAgain),
+            QuietButton(label: 'Back to pieces', onPressed: onDone),
+          ],
+        ),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Held upright there is no room for the words beside the grade.
+        if (box.maxWidth < 600) {
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(28 * u, 8 * u, 28 * u, 28 * u),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 190, child: staff),
+                grade,
+                SizedBox(height: 20 * u),
+                words,
+              ],
+            ),
+          );
+        }
+        return Padding(
+          padding: EdgeInsets.fromLTRB(40 * u, 8 * u, 40 * u, 20 * u),
+          child: Column(
+            children: [
+              Expanded(flex: 5, child: staff),
+              Expanded(
+                flex: 6,
+                child: Row(
+                  children: [
+                    grade,
+                    SizedBox(width: 48 * u),
+                    Expanded(child: SingleChildScrollView(child: words)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// The one thing most worth doing next.
+  Widget? _first((int, int)? range, int? bar) {
+    if (summary.isAbandonedOrEmpty) return null;
+    if (summary.waited) {
+      return onInTime == null
+          ? null
+          : StartButton(label: 'Play it with the beat', onPressed: onInTime);
+    }
+    if (range != null) {
+      return StartButton(
+        label: 'Practise ${barsName(range)}',
+        onPressed: () => onPractiseRange != null
+            ? onPractiseRange!(range.$1, range.$2)
+            : onPractise(range.$1),
+      );
+    }
+    if (bar != null) {
+      return StartButton(
+        label: 'Practise bar ${bar + 1}',
+        onPressed: () => onPractise(bar),
+      );
+    }
+    if (onNextStage == null) return null;
+    final title = nextTitle ?? summary.nextStageTitle;
+    return StartButton(
+      label: isReturn
+          ? 'Back to $title'
+          : title != null
+          ? 'Next piece: $title'
+          : 'Next piece',
+      onPressed: onNextStage,
     );
   }
 }
 
-class _Grade extends StatelessWidget {
-  const _Grade({required this.summary, required this.u});
+/// A grade as a teacher writes it, circled in red pencil.
+class Grade extends StatelessWidget {
+  const Grade({super.key, required this.right, required this.total});
 
-  final RunSummary summary;
-  final double u;
+  final int right;
+  final int total;
 
   @override
   Widget build(BuildContext context) {
+    final u = unitOf(context);
     return Semantics(
-      label: '${summary.right} of ${summary.total} notes right first time',
+      label: '$right of $total right first time',
       child: ExcludeSemantics(
         child: Stack(
           alignment: Alignment.center,
@@ -352,7 +399,7 @@ class _Grade extends StatelessWidget {
                 vertical: 30 * u,
               ),
               child: Text(
-                '${summary.right}/${summary.total}',
+                '$right/$total',
                 style: TextStyle(
                   fontFamily: Fonts.ui,
                   fontSize: 96 * u,

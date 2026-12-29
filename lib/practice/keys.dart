@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 
 import '../brand/palette.dart';
 import '../brand/pencil_loop.dart';
@@ -135,6 +136,57 @@ class PaperKeyboard extends StatelessWidget {
   }
 }
 
+/// Lets a computer keyboard play the keys on the screen, laid out as a piano's
+/// are: A S D F G H J K for the white keys from middle C, and the row above
+/// for the black ones.
+class TypingKeys extends StatelessWidget {
+  const TypingKeys({super.key, required this.onPress, required this.child});
+
+  /// Null when the keys cannot be played.
+  final ValueChanged<int>? onPress;
+  final Widget child;
+
+  static final _midi = {
+    LogicalKeyboardKey.keyA: 60,
+    LogicalKeyboardKey.keyW: 61,
+    LogicalKeyboardKey.keyS: 62,
+    LogicalKeyboardKey.keyE: 63,
+    LogicalKeyboardKey.keyD: 64,
+    LogicalKeyboardKey.keyF: 65,
+    LogicalKeyboardKey.keyT: 66,
+    LogicalKeyboardKey.keyG: 67,
+    LogicalKeyboardKey.keyY: 68,
+    LogicalKeyboardKey.keyH: 69,
+    LogicalKeyboardKey.keyU: 70,
+    LogicalKeyboardKey.keyJ: 71,
+    LogicalKeyboardKey.keyK: 72,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final press = onPress;
+    if (press == null) return child;
+    // Around the whole screen, so the keys play wherever the focus is.
+    return Focus(
+      autofocus: true,
+      skipTraversal: true,
+      onKeyEvent: (_, event) {
+        final midi = _midi[event.logicalKey];
+        final keyboard = HardwareKeyboard.instance;
+        if (midi == null ||
+            keyboard.isControlPressed ||
+            keyboard.isMetaPressed ||
+            keyboard.isAltPressed) {
+          return KeyEventResult.ignored;
+        }
+        if (event is KeyDownEvent) press(midi);
+        return KeyEventResult.handled;
+      },
+      child: child,
+    );
+  }
+}
+
 class _KeysPainter extends CustomPainter {
   _KeysPainter({
     required this.low,
@@ -201,6 +253,11 @@ class _KeysPainter extends CustomPainter {
       old.high != high ||
       (old.onPress == null) != (onPress == null);
 
+  /// How far a white key's letter sits above the key's near edge.
+  /// Wide keys on a short screen keep it clear of the black keys.
+  static double _letterRise(double w, double height) =>
+      math.min(math.max(w * 0.5, 18), height * 0.2);
+
   static final _labels = <(String, double, int), TextPainter>{};
 
   @override
@@ -246,8 +303,9 @@ class _KeysPainter extends CustomPainter {
       _label(
         canvas,
         _noteLetters[_whiteOffsets.indexOf(m % 12)],
-        Offset(x + w / 2, size.height - w * 0.5),
-        w * 0.3,
+        Offset(x + w / 2, size.height - _letterRise(w, size.height)),
+        // Readable on a phone held upright, where the keys are thin.
+        math.min(math.max(w * 0.3, math.min(w * 0.62, 13)), size.height * 0.2),
         isFound
             ? Colors.white
             : isNext
@@ -286,12 +344,21 @@ class _KeysPainter extends CustomPainter {
       final black = isBlackKey(target);
       final cx = black ? whiteX[target - 1]! + w : whiteX[target]! + w / 2;
       // A white key is circled round its letter; a black key near its foot.
-      final centre = Offset(cx, black ? blackH * 0.72 : size.height - w * 0.5);
+      final centre = Offset(
+        cx,
+        black ? blackH * 0.72 : size.height - _letterRise(w, size.height),
+      );
       PencilLoopPainter(
         target: Rect.fromCenter(
           center: centre,
-          width: w * (black ? 0.7 : 0.92),
-          height: w * (black ? 0.8 : 0.84),
+          width: math.max(
+            black ? w * 0.7 : math.min(w * 0.92, size.height * 0.5),
+            22,
+          ),
+          height: math.max(
+            black ? w * 0.8 : math.min(w * 0.84, size.height * 0.36),
+            26,
+          ),
         ),
       ).paint(canvas, size);
     }

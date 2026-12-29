@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../brand/book_page.dart';
 import '../brand/buttons.dart';
 import '../brand/palette.dart';
+import '../brand/pressable.dart';
 import '../data/ingestion_repository.dart';
 import '../data/level_repository.dart';
 import '../data/progress_repository.dart';
@@ -149,73 +150,54 @@ class _PieceRow extends StatelessWidget {
                       ),
                     ],
                   )
-                : Semantics(
-                    button: onOpen != null,
-                    enabled: onOpen != null,
+                : Pressable(
                     label: '$title. ${piece.status}',
-                    child: ExcludeSemantics(
-                      child: GestureDetector(
-                        onTap: onOpen,
-                        behavior: HitTestBehavior.opaque,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: TextStyle(
-                                fontFamily: Fonts.ui,
-                                fontSize: 32 * u,
-                                height: 1.1,
-                                letterSpacing: -0.5 * u,
-                                color: dim ? Palette.graphite : Palette.ink,
-                                fontVariations: const [
-                                  FontVariation('wght', 800),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: 2 * u),
-                            Text(
-                              piece.status,
-                              style: TextStyle(
-                                fontFamily: Fonts.ui,
-                                fontSize: 19 * u,
-                                color: piece.state == PieceState.next
-                                    ? Palette.pencilBlue
-                                    : Palette.graphite,
-                                fontVariations: const [
-                                  FontVariation('wght', 600),
-                                ],
-                              ),
-                            ),
-                          ],
+                    onPressed: onOpen,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontFamily: Fonts.ui,
+                            fontSize: 32 * u,
+                            height: 1.1,
+                            letterSpacing: -0.5 * u,
+                            color: dim ? Palette.graphite : Palette.ink,
+                            fontVariations: const [FontVariation('wght', 800)],
+                          ),
                         ),
-                      ),
+                        SizedBox(height: 2 * u),
+                        Text(
+                          piece.status,
+                          style: TextStyle(
+                            fontFamily: Fonts.ui,
+                            fontSize: 19 * u,
+                            color: piece.state == PieceState.next || piece.due
+                                ? Palette.pencilBlue
+                                : Palette.graphite,
+                            fontVariations: const [FontVariation('wght', 600)],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
           ),
           if (added && !confirming)
-            Semantics(
-              button: true,
+            Pressable(
               label: 'Remove $title',
-              child: ExcludeSemantics(
-                child: GestureDetector(
-                  onTap: onAskRemove,
-                  behavior: HitTestBehavior.opaque,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: 48,
-                      minWidth: 48,
-                    ),
-                    child: Center(
-                      child: Text(
-                        'Remove',
-                        style: TextStyle(
-                          fontFamily: Fonts.ui,
-                          fontSize: 19 * u,
-                          color: Palette.pencilRed,
-                          fontVariations: const [FontVariation('wght', 700)],
-                        ),
-                      ),
+              onPressed: onAskRemove,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                child: Center(
+                  child: Text(
+                    'Remove',
+                    style: TextStyle(
+                      fontFamily: Fonts.ui,
+                      fontSize: 19 * u,
+                      color: Palette.ink,
+                      decoration: TextDecoration.underline,
+                      fontVariations: const [FontVariation('wght', 700)],
                     ),
                   ),
                 ),

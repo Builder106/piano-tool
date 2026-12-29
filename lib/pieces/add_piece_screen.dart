@@ -1,20 +1,23 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../audio/tone_synthesizer.dart';
 import '../brand/book_page.dart';
 import '../brand/buttons.dart';
 import '../brand/choices.dart';
 import '../brand/palette.dart';
 import '../data/ingestion_repository.dart';
 import '../data/level_repository.dart';
-import '../models/engine_models.dart';
 import '../models/level_models.dart';
+import '../practice/keys.dart' show noteName;
 import '../practice/paper_staff.dart';
 import 'import_inputs.dart';
+import 'level_edit.dart';
 
 /// Opens Add a piece. Pops with the new piece's stage id when one was kept.
 Route<String> addPieceRoute() => fadeRoute((_) => const AddPieceScreen());
@@ -67,6 +70,12 @@ class _AddPieceScreenState extends ConsumerState<AddPieceScreen> {
   LevelModel? _level;
   String _failure = '';
 
+  // Looking the piece over: the note picked, the pieces before each change,
+  // and the notes still to sound while it plays back.
+  int? _picked;
+  final _before = <LevelModel>[];
+  final _playing = <Timer>[];
+
   @override
   void initState() {
     super.initState();
@@ -76,6 +85,7 @@ class _AddPieceScreenState extends ConsumerState<AddPieceScreen> {
   @override
   void dispose() {
     _jobId = null;
+    _cancelSound();
     _link.dispose();
     _title.dispose();
     super.dispose();
@@ -211,10 +221,111 @@ class _AddPieceScreenState extends ConsumerState<AddPieceScreen> {
     if (mounted) Navigator.of(context).pop('imported_${kept.id}');
   }
 
-  void _again() => setState(() {
-    _step = _Step.choose;
-    _level = null;
-    _jobId = null;
+  void _again() {
+    _cancelSound();
+    setState(() {
+      _step = _Step.choose;
+      _level = null;
+      _jobId = null;
+      _picked = null;
+      _before.clear();
+    });
+  }
+
+  void _cancelSound() {
+    for (final t in _playing) {
+      t.cancel();
+    }
+    _playing.clear();
+  }
+
+  void _stopSound() {
+    _cancelSound();
+    _picked = null;
+  }
+
+  double _seconds(double beats) => beats * 60 / math.max(1, _level!.tempo);
+
+  void _sound(LevelNote note) => unawaited(
+    ref
+        .read(audioSynthesizerProvider)
+        .playNote(
+          midiNote: note.midiNote,
+          durationSeconds: math.max(0.2, _seconds(note.durationBeats)),
+        ),
+  );
+
+  /// Plays the piece as it is written now, or stops it.
+  void _hearIt() {
+    if (_playing.isNotEmpty) {
+      setState(_stopSound);
+      return;
+    }
+    final notes = notesOf(_level!);
+    if (notes.isEmpty) return;
+    Duration at(double beats) =>
+        Duration(milliseconds: (_seconds(beats) * 1000).round());
+    final first = notes.first.startBeat;
+    setState(() {
+      for (final (i, n) in notes.indexed) {
+        _playing.add(
+          Timer(at(n.startBeat - first), () {
+            _sound(n);
+            // The circle follows the note being heard.
+            if (mounted) setState(() => _picked = i);
+          }),
+        );
+      }
+      final last = notes.last;
+      _playing.add(
+        Timer(at(last.startBeat + last.durationBeats - first), () {
+          if (mounted) setState(_stopSound);
+        }),
+      );
+    });
+  }
+
+  void _pick(int note) {
+    setState(() {
+      _cancelSound();
+      _picked = note;
+    });
+    _sound(notesOf(_level!)[note]);
+  }
+
+  /// Puts [changed] in place of the note picked, or takes it out when null.
+  void _change(LevelNote? changed) {
+    final level = _level!;
+    final notes = notesOf(level);
+    final picked = _picked!;
+    if (changed == notes[picked]) return;
+    final after = LevelEdit.withNotes(level, [
+      for (final (i, n) in notes.indexed)
+        if (i != picked) n else ?changed,
+    ]);
+    setState(() {
+      _cancelSound();
+      _before.add(level);
+      _level = after;
+      // A note moved past another is still the one picked.
+      final now = notesOf(after);
+      final at = changed == null
+          ? -1
+          : now.indexWhere(
+              (n) =>
+                  n.midiNote == changed.midiNote &&
+                  n.startBeat == changed.startBeat &&
+                  n.voiceIndex == changed.voiceIndex,
+            );
+      _picked = at < 0 ? null : at;
+    });
+    if (changed != null) _sound(changed);
+  }
+
+  void _undo() => setState(() {
+    _cancelSound();
+    _level = _before.removeLast();
+    _picked = null;
   });
 
   @override
@@ -382,30 +493,149 @@ class _AddPieceScreenState extends ConsumerState<AddPieceScreen> {
       ),
       SizedBox(height: 20 * u),
       SizedBox(
-        height: 210 * u,
-        child: StaticStaff(
+        height: 230 * u,
+        child: PickingStaff(
           level: level,
           notes: notes,
-          noteStates: [for (final _ in notes) NoteState.upcoming],
+          selected: _picked,
+          onNote: _pick,
         ),
       ),
       SizedBox(height: 12 * u),
-      PageText(
-        '${_count(notes.length, 'note')} in '
-        '${_count(level.totalMeasures, 'bar')}. If it looks wrong, '
-        'throw it away and play it again, slower.',
-      ),
+      if (_picked case final i? when _playing.isEmpty && i < notes.length)
+        ..._correct(u, level, notes, i)
+      else ...[
+        PageText(
+          '${_count(notes.length, 'note')} in '
+          '${_count(level.totalMeasures, 'bar')}. Listen to it, and tap any '
+          'note that sounds wrong to put it right.',
+        ),
+        SizedBox(height: 8 * u),
+        Wrap(
+          spacing: 22 * u,
+          children: [
+            PageLink(
+              label: _playing.isEmpty ? 'Hear it' : 'Stop',
+              onPressed: notes.isEmpty ? null : _hearIt,
+            ),
+            if (notes.isNotEmpty && _playing.isEmpty)
+              PageLink(
+                label: 'Go through the notes',
+                onPressed: () => _pick(0),
+              ),
+            if (_before.isNotEmpty)
+              PageLink(label: 'Undo the last change', onPressed: _undo),
+          ],
+        ),
+      ],
       SizedBox(height: 28 * u),
       Wrap(
         spacing: 14 * u,
         runSpacing: 12 * u,
         children: [
-          StartButton(label: 'Keep it', onPressed: _keep),
+          StartButton(
+            label: 'Keep it',
+            onPressed: notes.isEmpty ? null : _keep,
+          ),
           QuietButton(label: 'Throw it away', onPressed: _again),
         ],
       ),
     ];
   }
+
+  /// The note picked, and every way to put it right.
+  List<Widget> _correct(
+    double u,
+    LevelModel level,
+    List<LevelNote> notes,
+    int i,
+  ) {
+    final note = notes[i];
+    final bar = note.measureIndex + 1;
+    final twoHands = level.clef == LevelClef.grand;
+    Widget pair(String less, LevelNote lower, String more, LevelNote higher) =>
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            QuietButton(
+              label: less,
+              onPressed: lower == note ? null : () => _change(lower),
+            ),
+            SizedBox(width: 8 * u),
+            QuietButton(
+              label: more,
+              onPressed: higher == note ? null : () => _change(higher),
+            ),
+          ],
+        );
+    return [
+      Semantics(
+        liveRegion: true,
+        child: PageHeading(
+          '${noteName(note.midiNote)} in bar $bar, '
+          '${_held(note.durationBeats)}',
+          size: 26,
+        ),
+      ),
+      SizedBox(height: 14 * u),
+      Wrap(
+        spacing: 22 * u,
+        runSpacing: 12 * u,
+        children: [
+          pair(
+            'Lower',
+            LevelEdit.pitched(note, -1),
+            'Higher',
+            LevelEdit.pitched(note, 1),
+          ),
+          pair(
+            'Shorter',
+            LevelEdit.stretched(level, note, -LevelEdit.step),
+            'Longer',
+            LevelEdit.stretched(level, note, LevelEdit.step),
+          ),
+          pair(
+            'Earlier',
+            LevelEdit.moved(level, note, -LevelEdit.step),
+            'Later',
+            LevelEdit.moved(level, note, LevelEdit.step),
+          ),
+        ],
+      ),
+      SizedBox(height: 6 * u),
+      Wrap(
+        spacing: 22 * u,
+        children: [
+          PageLink(
+            label: 'Next note',
+            onPressed: () => _pick((i + 1) % notes.length),
+          ),
+          if (twoHands)
+            PageLink(
+              label: note.voiceIndex > 0
+                  ? 'Give it to the right hand'
+                  : 'Give it to the left hand',
+              onPressed: () => _change(LevelEdit.otherHand(note)),
+            ),
+          PageLink(label: 'Take it out', onPressed: () => _change(null)),
+          if (_before.isNotEmpty)
+            PageLink(label: 'Undo the last change', onPressed: _undo),
+          PageLink(
+            label: 'Done with this note',
+            onPressed: () => setState(() => _picked = null),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  static String _held(double beats) => switch (beats) {
+    0.25 => 'held for a quarter of a beat',
+    0.5 => 'held for half a beat',
+    1 => 'held for one beat',
+    _ =>
+      'held for ${beats == beats.roundToDouble() ? beats.round() : beats.toStringAsFixed(1)} beats',
+  };
 
   List<Widget> _failed(double u) => [
     const PageHeading('That did not work'),

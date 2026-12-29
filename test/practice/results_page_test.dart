@@ -24,7 +24,7 @@ void main() {
       expect(s.worstBar, 0);
       expect(s.headline, '3 notes needed another go.');
       expect(s.difficultMeasureRange, (0, 0));
-      expect(s.advice, contains('Bar 1'));
+      expect(s.advice, contains('bar 1'));
       expect(s.isAbandonedOrEmpty, isFalse);
     },
   );
@@ -103,12 +103,12 @@ void main() {
         ),
       );
 
-      expect(find.text('Practise bars 2–3'), findsOneWidget);
+      expect(find.text('Practise bars 2 and 3'), findsOneWidget);
       expect(find.text('Play again'), findsOneWidget);
       expect(find.text('Back to pieces'), findsOneWidget);
       expect(find.text('Bars 2–3 had missed notes.'), findsOneWidget);
 
-      await tester.tap(find.text('Practise bars 2–3'));
+      await tester.tap(find.text('Practise bars 2 and 3'));
       await tester.pump();
       expect(practicedStart, 1);
       expect(practicedEnd, 2);

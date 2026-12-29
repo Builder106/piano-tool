@@ -5,11 +5,17 @@ import '../brand/scale.dart';
 import '../brand/buttons.dart';
 import '../brand/palette.dart';
 import '../brand/pencil_loop.dart';
+import '../brand/pressable.dart';
 import '../data/level_repository.dart';
 import '../data/progress_repository.dart';
+import '../engine/book_contents.dart';
+import '../engine/review_schedule.dart';
 import '../models/engine_models.dart';
 import '../models/level_models.dart';
 import '../practice/paper_staff.dart';
+import '../practice/stage_controller.dart'
+    show PracticePlan, activeDrillReturnProvider;
+import 'next_step.dart';
 
 /// Where a piece stands for this learner.
 enum PieceState { learned, next, ready, locked }
@@ -21,6 +27,7 @@ class Piece {
     required this.state,
     this.progress,
     this.opensAfter,
+    this.due = false,
   });
 
   final StageModel stage;
@@ -28,7 +35,11 @@ class Piece {
   final StageProgress? progress;
   final String? opensAfter;
 
+  /// Learned, and worth playing again now so it is not forgotten.
+  final bool due;
+
   String get status => switch (state) {
+    PieceState.learned when due => 'Time to play it again',
     PieceState.learned =>
       'Learned. Best ${((progress?.bestAccuracy ?? 0) * 100).round()}%',
     PieceState.next => 'Up next',
@@ -41,8 +52,10 @@ class Piece {
 /// cleared is up next; a piece whose prerequisites are not cleared is locked.
 List<Piece> placePieces(
   List<StageModel> stages,
-  Map<String, StageProgress> progress,
-) {
+  Map<String, StageProgress> progress, {
+  DateTime? now,
+}) {
+  final today = now ?? DateTime.now();
   final ordered = [...stages]..sort((a, b) => a.order.compareTo(b.order));
   final titles = {for (final s in ordered) s.id: s.title};
   var nextTaken = false;
@@ -69,6 +82,7 @@ List<Piece> placePieces(
         state: state,
         progress: p,
         opensAfter: unmet.isEmpty ? null : titles[unmet.first],
+        due: p != null && ReviewSchedule.isDue(p, today),
       ),
     );
   }
@@ -82,11 +96,16 @@ class HomeScreen extends ConsumerStatefulWidget {
     super.key,
     this.onOpenPiece,
     this.onAddPiece,
+    this.onListen,
     this.onOpenPieces,
     this.onOpenSettings,
   });
 
-  final void Function(Piece piece)? onOpenPiece;
+  /// Opens a piece laid out as the plan says.
+  final void Function(Piece piece, PracticePlan plan)? onOpenPiece;
+
+  /// Opens Listen and find.
+  final VoidCallback? onListen;
 
   /// Adds a piece and returns its stage id when one was kept.
   final Future<String?> Function()? onAddPiece;
@@ -117,34 +136,82 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  /// The page the book falls open at: the piece up next, or the last one
+  /// learned when there is nothing left to learn.
+  static Piece? _bookmark(List<Piece> pieces) =>
+      pieces.where((p) => p.state == PieceState.next).firstOrNull ??
+      pieces.where((p) => p.state != PieceState.locked).lastOrNull ??
+      pieces.firstOrNull;
+
+  /// Opens the warm-up a piece asks for, remembering the way back.
+  void _warmUp(Piece piece, Piece drill) {
+    ref
+        .read(activeDrillReturnProvider.notifier)
+        .startDrill(pieceStageId: piece.stage.id, drillStageId: drill.stage.id);
+    widget.onOpenPiece!(drill, const PracticePlan());
+  }
+
   Widget _book(BuildContext context, List<Piece> pieces) {
     final u = unitOf(context);
-    final open = pieces.where((p) => p.state != PieceState.locked);
     final chosen =
         pieces.where((p) => p.stage.id == _chosen).firstOrNull ??
-        open.firstOrNull ??
-        pieces.firstOrNull;
+        _bookmark(pieces);
+    void choose(String id) => setState(() => _chosen = id);
     final list = _Contents(
       pieces: pieces,
       chosen: chosen,
       u: u,
-      onChoose: (p) => setState(() => _chosen = p.stage.id),
+      onChoose: (p) => choose(p.stage.id),
       onAdd: widget.onAddPiece == null
           ? null
           : () async {
               final id = await widget.onAddPiece!();
-              if (id != null && mounted) setState(() => _chosen = id);
+              if (id != null && mounted) choose(id);
             },
     );
-    final page = chosen == null
-        ? const SizedBox.shrink()
-        : _Page(
-            piece: chosen,
-            u: u,
-            onStart: widget.onOpenPiece == null
-                ? null
-                : () => widget.onOpenPiece!(chosen),
-          );
+    final Widget page;
+    if (chosen == null) {
+      page = const SizedBox.shrink();
+    } else {
+      final step = NextStep.of(
+        ref.watch(continueSuggestionProvider(chosen.stage.id)).value,
+        chosen.progress,
+        DateTime.now(),
+        stages: [for (final p in pieces) p.stage],
+      );
+      final open = widget.onOpenPiece;
+      final drill = chosen.state == PieceState.learned
+          ? null
+          : [
+              for (final link in chosen.stage.drillLinks)
+                ...pieces.where(
+                  (p) =>
+                      p.stage.id == link.drillStageId &&
+                      p.state != PieceState.locked,
+                ),
+            ].firstOrNull;
+      page = _Page(
+        piece: chosen,
+        step: step,
+        u: u,
+        onStart: open == null ? null : () => open(chosen, step.plan),
+        link: switch (step) {
+          NextStep(openInstead: final next?) => (
+            label: 'Turn to ${next.title}',
+            onPressed: () => choose(next.stageId),
+          ),
+          NextStep(other: final other?) when open != null => (
+            label: other,
+            onPressed: () => open(chosen, const PracticePlan()),
+          ),
+          _ when drill != null && open != null => (
+            label: 'Warm up with ${drill.stage.title}',
+            onPressed: () => _warmUp(chosen, drill),
+          ),
+          _ => null,
+        },
+      );
+    }
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 720;
@@ -159,9 +226,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const _Brand(),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                    Wrap(
                       children: [
+                        if (widget.onListen != null)
+                          FieldAction(
+                            label: 'Ear practice',
+                            onPressed: widget.onListen,
+                          ),
                         if (widget.onOpenPieces != null)
                           FieldAction(
                             label: 'All pieces',
@@ -219,7 +290,7 @@ class _Brand extends StatelessWidget {
   }
 }
 
-class _Contents extends StatelessWidget {
+class _Contents extends StatefulWidget {
   const _Contents({
     required this.pieces,
     required this.chosen,
@@ -235,41 +306,114 @@ class _Contents extends StatelessWidget {
   final VoidCallback? onAdd;
 
   @override
+  State<_Contents> createState() => _ContentsState();
+}
+
+class _ContentsState extends State<_Contents> {
+  final _chosenRow = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // The book opens with its bookmark in sight, however far down it is.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_chosenRow.currentContext case final row?) {
+        Scrollable.ensureVisible(row, alignment: 0.5);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: EdgeInsets.fromLTRB(36 * u, 28 * u, 24 * u, 24 * u),
-      children: [
-        for (final (i, piece) in pieces.indexed)
-          _Row(
-            number: '${i + 1}',
-            title: piece.stage.title,
-            note: piece.state == PieceState.locked ? piece.status : null,
-            circled: piece == chosen,
-            dim: piece.state == PieceState.locked,
-            u: u,
-            onTap: piece.state == PieceState.locked
-                ? null
-                : () => onChoose(piece),
+    final _Contents(:pieces, :chosen, :u, :onChoose, :onAdd) = widget;
+    final numbers = {
+      for (final (i, p) in pieces.indexed) p.stage.id: (i + 1, p),
+    };
+    final books = BookContentsEvaluator.defaultBooksFor([
+      for (final p in pieces) p.stage,
+    ]);
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(36 * u, 20 * u, 24 * u, 24 * u),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, book) in books.indexed) ...[
+            _Part(book.title, u: u, first: i == 0),
+            for (final id in book.stageIds)
+              if (numbers[id] case (final number, final piece)?)
+                _Row(
+                  key: piece == chosen ? _chosenRow : null,
+                  number: '$number',
+                  title: piece.stage.title,
+                  note: piece.due ? piece.status : null,
+                  edge: switch (piece.state) {
+                    PieceState.locked => piece.status,
+                    PieceState.learned when !piece.due => 'Learned',
+                    _ => null,
+                  },
+                  circled: piece == chosen,
+                  dim: piece.state == PieceState.locked,
+                  small: piece.state == PieceState.locked,
+                  u: u,
+                  onTap: piece.state == PieceState.locked
+                      ? null
+                      : () => onChoose(piece),
+                ),
+          ],
+          if (onAdd != null)
+            _Row(
+              number: '+',
+              title: 'Add your own piece',
+              small: true,
+              u: u,
+              onTap: onAdd,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The name of a part of the book, over a ruled line.
+class _Part extends StatelessWidget {
+  const _Part(this.title, {required this.u, required this.first});
+
+  final String title;
+  final double u;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.only(top: (first ? 0 : 30) * u, bottom: 8 * u),
+      padding: EdgeInsets.only(bottom: 8 * u),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Colors.white, width: 2)),
+      ),
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: TextStyle(
+            fontFamily: Fonts.ui,
+            fontSize: 21 * u,
+            color: Colors.white,
+            fontVariations: const [FontVariation('wght', 700)],
           ),
-        if (onAdd != null)
-          _Row(
-            number: '+',
-            title: 'Add your own piece',
-            small: true,
-            u: u,
-            onTap: onAdd,
-          ),
-      ],
+        ),
+      ),
     );
   }
 }
 
 class _Row extends StatelessWidget {
   const _Row({
+    super.key,
     required this.number,
     required this.title,
     required this.u,
     this.note,
+    this.edge,
     this.circled = false,
     this.dim = false,
     this.small = false,
@@ -279,6 +423,9 @@ class _Row extends StatelessWidget {
   final String number;
   final String title;
   final String? note;
+
+  /// Where the piece stands, over at the edge like a page number.
+  final String? edge;
   final bool circled;
   final bool dim;
   final bool small;
@@ -287,70 +434,67 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = dim ? Colors.white.withValues(alpha: 0.6) : Colors.white;
-    return Semantics(
-      button: onTap != null,
+    // White at 0.8 on the field keeps small type readable; anything fainter
+    // does not.
+    final color = dim ? Colors.white.withValues(alpha: 0.8) : Colors.white;
+    TextStyle type(double size, double weight) => TextStyle(
+      fontFamily: Fonts.ui,
+      fontSize: size * u,
+      height: 1.1,
+      color: color,
+      fontVariations: [FontVariation('wght', weight)],
+    );
+    return Pressable(
+      label: [title, ?edge, ?note].join('. '),
       selected: circled,
-      enabled: onTap != null,
-      label: note == null ? title : '$title. $note',
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: (small ? 12 : 16) * u),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                SizedBox(
-                  width: 52 * u,
-                  child: Text(
-                    number,
-                    style: TextStyle(
-                      fontFamily: Fonts.ui,
-                      fontSize: 24 * u,
-                      color: Colors.white.withValues(alpha: 0.7),
-                      fontVariations: const [FontVariation('wght', 700)],
-                    ),
-                  ),
-                ),
-                Flexible(
-                  child: CustomPaint(
-                    foregroundPainter: circled ? const _WhiteLoop() : null,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontFamily: Fonts.ui,
-                            fontSize: (small ? 28 : 46) * u,
-                            height: 1.05,
-                            letterSpacing: -1 * u,
-                            color: color,
-                            fontVariations: const [FontVariation('wght', 800)],
-                          ),
-                        ),
-                        if (note != null)
-                          Text(
-                            note!,
-                            style: TextStyle(
-                              fontFamily: Fonts.ui,
-                              fontSize: 17 * u,
-                              color: color,
-                              fontVariations: const [
-                                FontVariation('wght', 600),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+      ring: Colors.white,
+      onPressed: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: (small ? 9 : 15) * u),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            SizedBox(
+              width: 52 * u,
+              child: Text(number, style: type(small ? 20 : 24, 700)),
             ),
-          ),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: CustomPaint(
+                  foregroundPainter: circled ? const _WhiteLoop() : null,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: type(
+                          small ? 28 : 44,
+                          dim ? 600 : 800,
+                        ).copyWith(letterSpacing: (small ? -0.3 : -1) * u),
+                      ),
+                      if (note != null) ...[
+                        SizedBox(height: 2 * u),
+                        Text(note!, style: type(17, 600)),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (edge != null) ...[
+              SizedBox(width: 12 * u),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 190 * u),
+                child: Text(
+                  edge!,
+                  textAlign: TextAlign.end,
+                  style: type(17, 600),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -379,9 +523,21 @@ class _WhiteLoop extends CustomPainter {
 }
 
 class _Page extends StatelessWidget {
-  const _Page({required this.piece, required this.u, required this.onStart});
+  const _Page({
+    required this.piece,
+    required this.step,
+    required this.u,
+    required this.onStart,
+    this.link,
+  });
 
   final Piece piece;
+
+  /// What the teacher says to do with it.
+  final NextStep step;
+
+  /// Another way on, when there is one.
+  final ({String label, VoidCallback onPressed})? link;
   final double u;
   final VoidCallback? onStart;
 
@@ -406,64 +562,129 @@ class _Page extends StatelessWidget {
             color: Palette.page,
             borderRadius: BorderRadius.only(topLeft: Radius.circular(28)),
           ),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  stage.title,
-                  style: TextStyle(
-                    fontFamily: Fonts.ui,
-                    fontSize: 54 * u,
-                    height: 1,
-                    letterSpacing: -1.5 * u,
-                    color: Palette.ink,
-                    fontVariations: const [FontVariation('wght', 800)],
-                  ),
-                ),
-                SizedBox(height: 12 * u),
-                Text(
-                  stage.description,
-                  style: TextStyle(
-                    fontFamily: Fonts.ui,
-                    fontSize: 21 * u,
-                    height: 1.35,
-                    color: Palette.graphite,
-                  ),
-                ),
-                SizedBox(height: 8 * u),
-                Text(
-                  piece.status,
-                  style: TextStyle(
-                    fontFamily: Fonts.ui,
-                    fontSize: 19 * u,
-                    color: piece.state == PieceState.next
-                        ? Palette.pencilBlue
-                        : Palette.graphite,
-                    fontVariations: const [FontVariation('wght', 700)],
-                  ),
-                ),
-                if (!short) ...[
-                  SizedBox(height: 24 * u),
-                  SizedBox(
-                    height: 210 * u,
-                    child: StaticStaff(
-                      level: stage.level,
-                      notes: notesOf(stage.level),
-                      noteStates: [
-                        for (var i = 0; i < notesOf(stage.level).length; i++)
-                          i == 0 ? NoteState.active : NoteState.upcoming,
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      stage.title,
+                      style: TextStyle(
+                        fontFamily: Fonts.ui,
+                        fontSize: 54 * u,
+                        height: 1,
+                        letterSpacing: -1.5 * u,
+                        color: Palette.ink,
+                        fontVariations: const [FontVariation('wght', 800)],
+                      ),
+                    ),
+                    SizedBox(height: 12 * u),
+                    Text(
+                      stage.objective ?? stage.description,
+                      style: TextStyle(
+                        fontFamily: Fonts.ui,
+                        fontSize: 21 * u,
+                        height: 1.35,
+                        color: Palette.graphite,
+                      ),
+                    ),
+                    SizedBox(height: 8 * u),
+                    Text(
+                      step.note ?? piece.status,
+                      style: TextStyle(
+                        fontFamily: Fonts.ui,
+                        fontSize: 19 * u,
+                        height: 1.35,
+                        color:
+                            step.note != null || piece.state == PieceState.next
+                            ? Palette.pencilBlue
+                            : Palette.graphite,
+                        fontVariations: const [FontVariation('wght', 700)],
+                      ),
+                    ),
+                    if (!short) ...[
+                      SizedBox(height: 16 * u),
+                      SizedBox(
+                        height: (box.maxHeight * 0.22).clamp(110, 210 * u),
+                        // Only the opening shows; the rest runs off the page.
+                        child: ClipRect(
+                          child: StaticStaff(
+                            level: stage.level,
+                            notes: notesOf(stage.level),
+                            noteStates: [
+                              for (
+                                var i = 0;
+                                i < notesOf(stage.level).length;
+                                i++
+                              )
+                                i == 0 ? NoteState.active : NoteState.upcoming,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                    SizedBox(height: (short ? 16 : 20) * u),
+                    Wrap(
+                      spacing: 22 * u,
+                      runSpacing: 6 * u,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        StartButton(label: step.label, onPressed: onStart),
+                        if (link case final way?)
+                          PageLink(label: way.label, onPressed: way.onPressed),
                       ],
                     ),
-                  ),
-                ],
-                SizedBox(height: (short ? 16 : 20) * u),
-                StartButton(label: 'Start', onPressed: onStart),
-              ],
-            ),
+                  ],
+                ),
+              ),
+              if (_drawings[stage.id] case final name? when !short)
+                SliverFillRemaining(child: _Drawing(name, u: u)),
+            ],
           ),
         );
       },
+    );
+  }
+}
+
+/// A drawing for each lesson, about what it teaches: a ladder of eight rungs
+/// for the scale, one long stride to two quick paws for mixed rhythms.
+const _drawings = {
+  'stage_beginner_middle_c': 'middle_c',
+  'stage_beginner_cde': 'steps',
+  'stage_beginner_rest': 'rest',
+  'stage_beginner_half_note': 'hold',
+  'stage_beginner_two_bar_phrase': 'phrase',
+  'stage_1': 'scale',
+  'stage_2': 'joy',
+  'stage_3': 'mixed',
+};
+
+/// The lesson's drawing in what is left of the page, when enough is.
+class _Drawing extends StatelessWidget {
+  const _Drawing(this.name, {required this.u});
+
+  final String name;
+  final double u;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) => box.maxHeight < 130 * u
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: EdgeInsets.only(top: 16 * u),
+              child: Align(
+                alignment: Alignment.bottomRight,
+                child: Image.asset(
+                  'assets/lessons/$name.png',
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.medium,
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
     );
   }
 }

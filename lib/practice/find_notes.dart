@@ -18,6 +18,9 @@ import 'keys.dart';
 import 'paper_staff.dart';
 import 'practice_screen.dart';
 import 'stage_controller.dart';
+import 'words.dart';
+
+export 'words.dart' show listNotes;
 
 /// The first few different notes a piece asks for, in order, up to [count]:
 /// what to find on the keyboard before playing it.
@@ -28,13 +31,6 @@ List<int> notesToFind(LevelModel level, {int count = 3}) {
     if (found.length == count) break;
   }
   return found;
-}
-
-/// "C", "C and E", "C, E and G".
-String listNotes(List<int> midis) {
-  final names = [for (final m in midis) noteName(m)];
-  if (names.length <= 1) return names.join();
-  return '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
 }
 
 /// Ticks off the notes to find as they are played, in any order. A key
@@ -231,97 +227,99 @@ class _FindNotesScreenState extends ConsumerState<FindNotesScreen> {
         : source.usesTouch
         ? 'Tap the circled keys, in any order.'
         : 'Listening. Play the circled keys, in any order.';
-    return Material(
-      color: Palette.field,
-      child: SafeArea(
-        bottom: false,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final keysHeight = (box.maxHeight * 0.3).clamp(120.0, 260.0);
-            return Column(
-              children: [
-                SizedBox(
-                  height: 64 * u,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24 * u),
-                    child: Row(
-                      children: [
-                        FieldAction(
-                          label: 'Back',
-                          onPressed: () => Navigator.of(context).maybePop(),
-                        ),
-                        Expanded(
-                          child: Text(
-                            _stage.title,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: Fonts.ui,
-                              fontSize: 26 * u,
-                              color: Colors.white,
-                              fontVariations: const [
-                                FontVariation('wght', 800),
-                              ],
+    final press = source.usesTouch ? ref.read(touchKeysProvider).press : null;
+    return TypingKeys(
+      onPress: press,
+      child: Material(
+        color: Palette.field,
+        child: SafeArea(
+          bottom: false,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final keysHeight = (box.maxHeight * 0.3).clamp(120.0, 260.0);
+              return Column(
+                children: [
+                  SizedBox(
+                    height: 64 * u,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 24 * u),
+                      child: Row(
+                        children: [
+                          FieldAction(
+                            label: 'Back',
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          ),
+                          Expanded(
+                            child: Text(
+                              _stage.title,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: Fonts.ui,
+                                fontSize: 26 * u,
+                                color: Colors.white,
+                                fontVariations: const [
+                                  FontVariation('wght', 800),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        FieldAction(label: 'Skip', onPressed: _toPractice),
-                      ],
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: Palette.page,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(28),
+                          FieldAction(label: 'Skip', onPressed: _toPractice),
+                        ],
                       ),
                     ),
-                    padding: EdgeInsets.fromLTRB(
-                      48 * u,
-                      32 * u,
-                      48 * u,
-                      24 * u,
-                    ),
-                    child: _Page(
-                      targets: targets,
-                      found: _finder.found,
-                      message: message,
-                      done: _finder.done,
-                      listening: _listening,
-                      cantHear: _cantHear,
-                      onScreenKeys: _useScreenKeys,
-                      u: u,
-                      onListen: _listen,
-                      onContinue: _toPractice,
+                  ),
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      decoration: const BoxDecoration(
+                        color: Palette.page,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(28),
+                        ),
+                      ),
+                      padding: EdgeInsets.fromLTRB(
+                        48 * u,
+                        32 * u,
+                        48 * u,
+                        24 * u,
+                      ),
+                      child: _Page(
+                        targets: targets,
+                        found: _finder.found,
+                        message: message,
+                        done: _finder.done,
+                        listening: _listening,
+                        cantHear: _cantHear,
+                        onScreenKeys: _useScreenKeys,
+                        u: u,
+                        onListen: _listen,
+                        onContinue: _toPractice,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(
-                  height: keysHeight,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12 * u),
-                    child: PaperKeyboard(
-                      low: _keys.$1,
-                      high: _keys.$2,
-                      sounding: _sounding,
-                      circled: {
-                        for (final t in targets)
-                          if (!_finder.found.contains(t)) t,
-                      },
-                      found: _finder.found,
-                      onPress: source.usesTouch
-                          ? ref.read(touchKeysProvider).press
-                          : null,
+                  SizedBox(
+                    height: keysHeight,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12 * u),
+                      child: PaperKeyboard(
+                        low: _keys.$1,
+                        high: _keys.$2,
+                        sounding: _sounding,
+                        circled: {
+                          for (final t in targets)
+                            if (!_finder.found.contains(t)) t,
+                        },
+                        found: _finder.found,
+                        onPress: press,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -398,7 +396,11 @@ class _Page extends StatelessWidget {
         for (final t in targets)
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 14 * u),
-            child: _Letter(name: noteName(t), found: found.contains(t), u: u),
+            child: NoteLetter(
+              name: noteName(t),
+              found: found.contains(t),
+              u: u,
+            ),
           ),
       ],
     );
@@ -422,9 +424,16 @@ class _Page extends StatelessWidget {
         }
         return Row(
           children: [
-            Expanded(child: text),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SingleChildScrollView(child: text),
+              ),
+            ),
             SizedBox(width: 32 * u),
-            letters,
+            Flexible(
+              child: FittedBox(fit: BoxFit.scaleDown, child: letters),
+            ),
           ],
         );
       },
@@ -433,8 +442,13 @@ class _Page extends StatelessWidget {
 }
 
 /// A note's letter, grey until it is found, then ink with a blue pencil loop.
-class _Letter extends StatelessWidget {
-  const _Letter({required this.name, required this.found, required this.u});
+class NoteLetter extends StatelessWidget {
+  const NoteLetter({
+    super.key,
+    required this.name,
+    required this.found,
+    required this.u,
+  });
 
   final String name;
   final bool found;
@@ -455,7 +469,7 @@ class _Letter extends StatelessWidget {
                 fontFamily: Fonts.ui,
                 fontSize: math.max(64, 96 * u),
                 height: 1,
-                color: found ? Palette.ink : const Color(0xFFC3C8D8),
+                color: found ? Palette.ink : Palette.faint,
                 fontVariations: const [FontVariation('wght', 800)],
               ),
             ),

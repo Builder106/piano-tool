@@ -16,8 +16,16 @@ abstract final class Palette {
 
   /// Rules and resting detail on a page.
   static const rule = Color(0xFFD9DDEA);
+
+  /// Music that is there but not yours to play, and letters not found yet.
+  /// Only for things drawn large: 3:1 against [page].
+  static const faint = Color(0xFF8D94A8);
   static const pencilBlue = Color(0xFF1F4FE0);
   static const pencilRed = Color(0xFFF0402A);
+
+  /// The same pencil pressed harder, for filled buttons whose type is small:
+  /// 4.7:1 under white, where [pencilRed] is 3.8:1.
+  static const pencilRedDeep = Color(0xFFD93420);
 
   /// Secondary text on the field. About 5:1 against [field].
   static const quietOnField = Color(0xFFDCE4FF);
