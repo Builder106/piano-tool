@@ -96,7 +96,7 @@ void main() {
         expect(obs.isAbandonedOrEmpty, isFalse);
         expect(obs.difficultMeasureRange, (1, 1));
         expect(obs.worstMeasure, 1);
-        expect(obs.observation, contains('Bar 2'));
+        expect(obs.observation, contains('bar 2'));
         expect(obs.observation, contains('missed'));
       },
     );
@@ -116,7 +116,7 @@ void main() {
 
         expect(obs.isAbandonedOrEmpty, isFalse);
         expect(obs.difficultMeasureRange, (1, 2));
-        expect(obs.observation, contains('Bars 2–3'));
+        expect(obs.observation, contains('bars 2 and 3'));
       },
     );
 
@@ -145,7 +145,7 @@ void main() {
 
         expect(obs.isAbandonedOrEmpty, isFalse);
         expect(obs.difficultMeasureRange, (1, 1));
-        expect(obs.observation, contains('Bar 2 had unexpected pitches'));
+        expect(obs.observation, contains('Bar 2 had some wrong notes'));
       },
     );
 
@@ -161,7 +161,7 @@ void main() {
         noteResults: noteResults,
       );
 
-      expect(obs.observation, contains('rushing ahead of the beat'));
+      expect(obs.observation, contains('ahead of the beat'));
     });
 
     test('identifies dragging timing errors in missed phrase', () {
@@ -176,7 +176,7 @@ void main() {
         noteResults: noteResults,
       );
 
-      expect(obs.observation, contains('lagging behind the beat'));
+      expect(obs.observation, contains('behind the beat'));
     });
 
     test('offers next available stage after successful attempt', () {

@@ -25,7 +25,7 @@ class LevelRepository {
     final middleC = LevelModel(
       id: 'level_beginner_middle_c',
       title: 'Middle C',
-      description: 'Find and play middle C in steady quarter notes',
+      description: 'Find middle C and play it on four steady beats',
       tempo: 60,
       beatsPerMeasure: 4,
       totalMeasures: 1,
@@ -76,7 +76,7 @@ class LevelRepository {
     final cde = LevelModel(
       id: 'level_beginner_cde',
       title: 'C, D and E',
-      description: 'Step up and down between middle C, D4, and E4',
+      description: 'Walk up and down between middle C, D and E',
       tempo: 64,
       beatsPerMeasure: 4,
       totalMeasures: 2,
@@ -166,7 +166,7 @@ class LevelRepository {
     final quarterRests = LevelModel(
       id: 'level_beginner_rest',
       title: 'Quarter Rests',
-      description: 'Leave silence on the rest beats and re-enter cleanly',
+      description: 'Stay silent on the rests and come back in on time',
       tempo: 64,
       beatsPerMeasure: 4,
       totalMeasures: 2,
@@ -256,7 +256,7 @@ class LevelRepository {
     final halfNotes = LevelModel(
       id: 'level_beginner_half_note',
       title: 'Half Notes',
-      description: 'Hold each note for two full beats before moving on',
+      description: 'Hold each note for two beats before moving on',
       tempo: 68,
       beatsPerMeasure: 4,
       totalMeasures: 2,
@@ -314,8 +314,7 @@ class LevelRepository {
     final twoBarPhrase = LevelModel(
       id: 'level_beginner_two_bar_phrase',
       title: 'Two-Bar Phrase',
-      description:
-          'Combine C-D-E, a rest, and a half note in a short two-bar phrase',
+      description: 'C, D and E, a rest and a long note in one short tune',
       tempo: 72,
       beatsPerMeasure: 4,
       totalMeasures: 2,
@@ -397,7 +396,7 @@ class LevelRepository {
     final level1 = LevelModel(
       id: 'level_1',
       title: 'C Major Scale',
-      description: 'Learn the C major scale with quarter notes',
+      description: 'Eight white keys in a row, up and back down',
       tempo: 80,
       beatsPerMeasure: 4,
       totalMeasures: 4,
@@ -565,7 +564,7 @@ class LevelRepository {
     final level2 = LevelModel(
       id: 'level_2',
       title: 'Ode to Joy (Excerpt)',
-      description: 'Play the famous melody with half and quarter notes',
+      description: 'The famous tune by Beethoven',
       tempo: 90,
       beatsPerMeasure: 4,
       totalMeasures: 4,
@@ -717,7 +716,7 @@ class LevelRepository {
     final level3 = LevelModel(
       id: 'level_3',
       title: 'Mixed Rhythms',
-      description: 'Practice quarter, half, and eighth notes',
+      description: 'Quick notes and long notes together',
       tempo: 70,
       beatsPerMeasure: 4,
       totalMeasures: 4,
@@ -878,12 +877,12 @@ class LevelRepository {
     _stages['stage_beginner_middle_c'] = StageModel(
       id: 'stage_beginner_middle_c',
       title: 'Middle C',
-      description: 'Find and play middle C in steady quarter notes',
+      description: 'Find middle C and play it on four steady beats',
       difficulty: Difficulty.beginner,
       level: middleC,
       order: 1,
       xpReward: 25,
-      objective: 'Find middle C (C4) and play four steady quarter notes.',
+      objective: 'Find middle C and play it four times, once on each beat.',
       demonstration: const StageDemonstration(
         startMeasure: 0,
         endMeasure: 0,
@@ -895,162 +894,153 @@ class LevelRepository {
         speed: 0.75,
         startMeasure: 0,
         endMeasure: 0,
-        label: 'Switch to Learn notes mode to find C4 without the timer.',
+        label: 'Find the C with the music waiting for you.',
       ),
       hint: const StageHint(
-        handPosition:
-            'Right hand in C position: rest thumb (1) on middle C (C4), fingers 2–5 on D4–G4.',
+        handPosition: 'Rest your right thumb on middle C.',
         explanation:
-            'Keep your thumb curved and relaxed on middle C while counting four steady beats.',
+            'Keep your hand round and count one, two, three, four as you play.',
       ),
     );
 
     _stages['stage_beginner_cde'] = StageModel(
       id: 'stage_beginner_cde',
       title: 'C, D and E',
-      description: 'Step up and down between middle C, D4, and E4',
+      description: 'Walk up and down between middle C, D and E',
       difficulty: Difficulty.beginner,
       level: cde,
       order: 2,
       prerequisites: ['stage_beginner_middle_c'],
       xpReward: 35,
-      objective: 'Step smoothly between C4, D4, and E4 using quarter notes.',
+      objective: 'Walk from C up to E and back, one finger on each key.',
       demonstration: const StageDemonstration(
         startMeasure: 0,
         endMeasure: 1,
         speed: 1.0,
-        label: 'Listen to the C-D-E step pattern before playing.',
+        label: 'Listen to the steps before you play them.',
       ),
       fallback: const StageFallback(
         mode: PracticeMode.waiting,
         speed: 0.75,
         startMeasure: 0,
         endMeasure: 0,
-        label: 'Practise bar 1 in Learn notes mode to find C, D, and E.',
+        label: 'Find C, D and E in bar 1 with the music waiting for you.',
       ),
       hint: const StageHint(
-        handPosition:
-            'Right hand in C position: thumb (1) on C4, index (2) on D4, middle (3) on E4.',
+        handPosition: 'Right hand. Thumb on C, second finger on D, third on E.',
         explanation:
-            'Let fingers 1, 2, and 3 walk up and down without shifting your hand.',
+            'Each finger stays over its own key, so your hand never has to move.',
       ),
     );
 
     _stages['stage_beginner_rest'] = StageModel(
       id: 'stage_beginner_rest',
       title: 'Quarter Rests',
-      description: 'Leave silence on the rest beats and re-enter cleanly',
+      description: 'Stay silent on the rests and come back in on time',
       difficulty: Difficulty.beginner,
       level: quarterRests,
       order: 3,
       prerequisites: ['stage_beginner_cde'],
       xpReward: 40,
       objective:
-          'Leave silence through each quarter rest and enter cleanly on the next note.',
+          'Stay silent for one beat at every rest, then come in on time.',
       demonstration: const StageDemonstration(
         startMeasure: 0,
         endMeasure: 1,
         speed: 1.0,
-        label: 'Hear where the silence falls on each rest beat.',
+        label: 'Hear where the silences fall.',
       ),
       fallback: const StageFallback(
         mode: PracticeMode.timed,
         speed: 0.75,
         startMeasure: 0,
         endMeasure: 0,
-        label: 'Slow bar 1 to 75% speed and count aloud through each rest.',
+        label: 'Slow bar 1 down and count aloud through each rest.',
       ),
       hint: const StageHint(
-        handPosition:
-            'Right hand in C position: fingers 1–3 resting over C4, D4, and E4.',
+        handPosition: 'Right hand. Thumb on C, second finger on D, third on E.',
         explanation:
-            'Release the key during each quarter rest and keep fingers hovering above the next note.',
+            'Let the key come up for each rest, with your finger ready over the next.',
       ),
     );
 
     _stages['stage_beginner_half_note'] = StageModel(
       id: 'stage_beginner_half_note',
       title: 'Half Notes',
-      description: 'Hold each note for two full beats before moving on',
+      description: 'Hold each note for two beats before moving on',
       difficulty: Difficulty.beginner,
       level: halfNotes,
       order: 4,
       prerequisites: ['stage_beginner_rest'],
       xpReward: 45,
-      objective:
-          'Hold each half note for two full beats before moving to the next key.',
+      objective: 'Hold each note for two beats before you play the next.',
       demonstration: const StageDemonstration(
         startMeasure: 0,
         endMeasure: 1,
         speed: 1.0,
-        label: 'Listen for each note ringing across two full beats.',
+        label: 'Listen to each note ring for two beats.',
       ),
       fallback: const StageFallback(
         mode: PracticeMode.timed,
         speed: 0.75,
         startMeasure: 0,
         endMeasure: 0,
-        label: 'Slow bar 1 to 75% speed and count 1-2, 3-4 aloud.',
+        label: 'Slow bar 1 down and count one, two for each note.',
       ),
       hint: const StageHint(
-        handPosition:
-            'Right hand in C position: thumb (1) on C4, index (2) on D4, middle (3) on E4.',
-        explanation:
-            'Hold each key down smoothly for two beats before releasing into the next note.',
+        handPosition: 'Right hand. Thumb on C, second finger on D, third on E.',
+        explanation: 'Count one, two while the key stays down.',
       ),
     );
 
     _stages['stage_beginner_two_bar_phrase'] = StageModel(
       id: 'stage_beginner_two_bar_phrase',
       title: 'Two-Bar Phrase',
-      description:
-          'Combine C-D-E, a rest, and a half note in a short two-bar phrase',
+      description: 'C, D and E, a rest and a long note in one short tune',
       difficulty: Difficulty.beginner,
       level: twoBarPhrase,
       order: 5,
       prerequisites: ['stage_beginner_half_note'],
       xpReward: 60,
       objective:
-          'Combine C-D-E, a quarter rest, and a closing half note across two steady bars.',
+          'Put the steps, the rest and the long note together in one tune.',
       demonstration: const StageDemonstration(
         startMeasure: 0,
         endMeasure: 1,
         speed: 1.0,
-        label: 'Listen to the complete two-bar phrase from start to finish.',
+        label: 'Listen to the whole tune once.',
       ),
       fallback: const StageFallback(
         mode: PracticeMode.timed,
         speed: 0.75,
         startMeasure: 0,
         endMeasure: 0,
-        label: 'Loop bar 1 at 75% speed before joining both bars together.',
+        label: 'Repeat bar 1 slowly before you join the two bars.',
       ),
       hint: const StageHint(
-        handPosition:
-            'Right hand in C position: thumb (1) on C4, index (2) on D4, middle (3) on E4.',
+        handPosition: 'Right hand. Thumb on C, second finger on D, third on E.',
         explanation:
-            'Keep the same hand shape across both bars: breathe through the rest on beat 4, then hold the closing C4 for two beats.',
+            'Rest on beat four of the first bar, and hold the last C for two beats.',
       ),
       drillLinks: const [
         DrillLink(
           drillStageId: 'stage_beginner_cde',
-          label: 'C, D and E steps',
-          reason:
-              'Warm up the C-D-E finger pattern before adding the rest and half note.',
+          label: 'C, D and E',
+          reason: 'The steps this tune is made of.',
           startMeasure: 0,
           endMeasure: 0,
         ),
         DrillLink(
           drillStageId: 'stage_beginner_rest',
-          label: 'Quarter-rest silence',
-          reason: 'Practise releasing cleanly on the rest beats.',
+          label: 'Quarter Rests',
+          reason: 'Letting go on the rests.',
           startMeasure: 0,
           endMeasure: 0,
         ),
         DrillLink(
           drillStageId: 'stage_beginner_half_note',
-          label: 'Half-note holds',
-          reason: 'Hold notes for two full beats before the closing bar.',
+          label: 'Half Notes',
+          reason: 'Holding a note for two beats.',
           startMeasure: 0,
           endMeasure: 0,
         ),
@@ -1061,31 +1051,31 @@ class LevelRepository {
     _stages['stage_1'] = StageModel(
       id: 'stage_1',
       title: 'C Major Scale',
-      description: 'Learn the C major scale with quarter notes',
+      description: 'Eight white keys in a row, up and back down',
       difficulty: Difficulty.beginner,
       level: level1,
       order: 6,
       prerequisites: ['stage_beginner_two_bar_phrase'],
       xpReward: 100,
+      objective: 'Play from C up to the next C and back, on white keys only.',
       hint: const StageHint(
         handPosition:
-            'Right hand starts in C position (1 on C4). Tuck thumb under to F4 going up; cross finger 3 over to E4 going down.',
+            'Start with your right thumb on C. After E, tuck it under to reach F.',
         explanation:
-            'The thumb-under between E4 and F4 keeps the scale smooth across one full octave.',
+            'Coming back down, cross your third finger over your thumb to reach E.',
       ),
       drillLinks: const [
         DrillLink(
           drillStageId: 'stage_beginner_cde',
-          label: 'C, D and E warm-up',
-          reason:
-              'Steady the opening three notes in C position before the thumb-under.',
+          label: 'C, D and E',
+          reason: 'The first three keys of the scale.',
           startMeasure: 0,
           endMeasure: 0,
         ),
         DrillLink(
           drillStageId: 'stage_beginner_two_bar_phrase',
-          label: 'Two-bar pulse',
-          reason: 'Keep an even quarter-note pulse across connected bars.',
+          label: 'Two-Bar Phrase',
+          reason: 'Keeping the beat from one bar to the next.',
         ),
       ],
     );
@@ -1093,34 +1083,33 @@ class LevelRepository {
     _stages['stage_2'] = StageModel(
       id: 'stage_2',
       title: 'Ode to Joy',
-      description: 'Play the famous melody with half and quarter notes',
+      description: 'The famous tune by Beethoven',
       difficulty: Difficulty.beginner,
       level: level2,
       order: 7,
       prerequisites: ['stage_1'],
       xpReward: 150,
+      objective: 'Play a tune you already know, with your hand in one place.',
       hint: const StageHint(
-        handPosition:
-            'Right hand in C five-finger position: 1 on C4, 2 on D4, 3 on E4, 4 on F4, 5 on G4.',
+        handPosition: 'Right thumb on C, then one finger on each white key.',
         explanation:
-            'Every note sits under one finger in C position, so keep your wrist steady and avoid shifting.',
+            'Every note has a finger waiting, so your hand can stay where it is.',
       ),
       drillLinks: const [
         DrillLink(
           drillStageId: 'stage_beginner_cde',
-          label: 'C, D and E steps',
-          reason: 'Practise stepwise control in C five-finger position.',
+          label: 'C, D and E',
+          reason: 'Moving by steps, as this tune does.',
         ),
         DrillLink(
           drillStageId: 'stage_beginner_half_note',
-          label: 'Half-note holds',
-          reason:
-              'Hold each half note for two full beats to steady the closing bar.',
+          label: 'Half Notes',
+          reason: 'Holding the long notes.',
         ),
         DrillLink(
           drillStageId: 'stage_1',
           label: 'C Major Scale',
-          reason: 'Warm up finger independence across the full C major octave.',
+          reason: 'Waking up every finger.',
         ),
       ],
     );
@@ -1128,30 +1117,28 @@ class LevelRepository {
     _stages['stage_3'] = StageModel(
       id: 'stage_3',
       title: 'Mixed Rhythms',
-      description: 'Practice quarter, half, and eighth notes',
+      description: 'Quick notes and long notes together',
       difficulty: Difficulty.intermediate,
       level: level3,
       order: 8,
       prerequisites: ['stage_2'],
       xpReward: 200,
+      objective: 'Mix quick notes with long ones and keep the beat.',
       hint: const StageHint(
-        handPosition:
-            'Right hand begins with thumb (1) on C4 and shifts smoothly up toward C5.',
+        handPosition: 'Start with your right thumb on C.',
         explanation:
-            'Keep the eighth-note pairs even and adjust your hand position comfortably for the octave leap in bar 1.',
+            'Play the quick notes evenly, and let your hand open out to the high C.',
       ),
       drillLinks: const [
         DrillLink(
           drillStageId: 'stage_beginner_half_note',
-          label: 'Half-note holds',
-          reason:
-              'Keep a steady two-beat count on the half notes in bars 1, 2, and 4.',
+          label: 'Half Notes',
+          reason: 'Counting two beats on the long notes.',
         ),
         DrillLink(
           drillStageId: 'stage_beginner_two_bar_phrase',
-          label: 'Two-bar phrase',
-          reason:
-              'Practise moving cleanly between mixed durations across bars.',
+          label: 'Two-Bar Phrase',
+          reason: 'Short and long notes side by side.',
         ),
       ],
     );

@@ -215,7 +215,7 @@ class BookContentsEvaluator {
       if (beginnerStages.isNotEmpty)
         BookDefinition(
           id: beginnerBookId,
-          title: 'Beginner Method Book',
+          title: 'First steps',
           description:
               'Start with middle C, C-D-E, rests, half notes, and a two-bar phrase.',
           order: 1,
@@ -224,7 +224,7 @@ class BookContentsEvaluator {
       if (repertoireStages.isNotEmpty)
         BookDefinition(
           id: repertoireBookId,
-          title: 'First Repertoire',
+          title: 'First pieces',
           description:
               'Apply those skills to a scale, a melody, and mixed rhythms.',
           order: 2,
@@ -233,7 +233,7 @@ class BookContentsEvaluator {
       if (importedStages.isNotEmpty)
         BookDefinition(
           id: importedBookId,
-          title: 'Your Pieces',
+          title: 'Your own pieces',
           description: 'Imported pieces kept separate from the method books.',
           order: 3,
           // Preserve caller ordering (newest-first from LevelRepository).

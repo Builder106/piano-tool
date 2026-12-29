@@ -1,6 +1,13 @@
 import '../models/engine_models.dart';
 import '../models/level_models.dart';
 
+/// "bar 2", "bars 2 and 3" or "bars 2 to 5", from zero-based bars.
+String barsName((int, int) bars) => switch (bars.$2 - bars.$1) {
+  0 => 'bar ${bars.$1 + 1}',
+  1 => 'bars ${bars.$1 + 1} and ${bars.$2 + 1}',
+  _ => 'bars ${bars.$1 + 1} to ${bars.$2 + 1}',
+};
+
 /// The derived observation and guidance outcome from an attempt.
 class AttemptObservation {
   const AttemptObservation({
@@ -213,9 +220,8 @@ class ResultsObservationEvaluator {
 
     final String observation;
     if (difficultRange != null) {
-      final rangeStr = difficultRange.$1 == difficultRange.$2
-          ? 'Bar ${difficultRange.$1 + 1}'
-          : 'Bars ${difficultRange.$1 + 1}–${difficultRange.$2 + 1}';
+      final bars = barsName(difficultRange);
+      final barsHere = '${bars[0].toUpperCase()}${bars.substring(1)}';
 
       var wrongInSpan = 0;
       var missedInSpan = 0;
@@ -226,36 +232,41 @@ class ResultsObservationEvaluator {
 
       if (wrongInSpan > 0 && missedInSpan == 0) {
         observation =
-            '$rangeStr had unexpected pitches. Check your hand position and take time to find each key.';
+            '$barsHere had some wrong notes. Find each key slowly, then play '
+            'it with the beat.';
       } else if (wrongInSpan == 0 && missedInSpan > 0) {
         if (avgTimingError != null && avgTimingError < -0.05) {
           observation =
-              'Notes in $rangeStr were missed while rushing ahead of the beat. Relax and let the pulse arrive.';
+              'You ran ahead of the beat and missed notes in $bars. Wait for '
+              'each one to reach the line.';
         } else if (avgTimingError != null && avgTimingError > 0.05) {
           observation =
-              'Notes in $rangeStr were missed while lagging behind the beat. Strike a little earlier.';
+              'You fell behind the beat and missed notes in $bars. Get each '
+              'finger ready a little sooner.';
         } else {
           observation =
-              'Notes were missed in $rangeStr. Play it slowly a few times to get the rhythm.';
+              'You missed notes in $bars. Play it slowly a few times and it '
+              'will settle.';
         }
       } else {
         observation =
-            '$rangeStr had unexpected pitches and missed notes. Focus on this passage slowly.';
+            '$barsHere had wrong notes and missed ones. Take it on its own, '
+            'slowly.';
       }
     } else {
-      // Clean attempt without difficult range
+      // Every note right; the page has already said so.
       if (avgTimingError != null && avgTimingError < -0.05) {
         observation =
-            'Every note right! Your timing rushed slightly ahead of the beat. Relax and let the pulse arrive.';
+            'You were a touch ahead of the beat. Wait for each note to reach '
+            'the line.';
       } else if (avgTimingError != null && avgTimingError > 0.05) {
         observation =
-            'Every note right! Your timing lagged slightly behind the beat. Strike a little earlier.';
+            'You were a touch behind the beat. Get each finger ready a '
+            'little sooner.';
       } else if (nextStageTitle != null) {
-        observation =
-            'Clean run with steady timing. Ready for $nextStageTitle.';
+        observation = 'Steady all the way through. Ready for $nextStageTitle.';
       } else {
-        observation =
-            'Every note right first time. The next piece in the book is open.';
+        observation = 'The next piece in the book is open.';
       }
     }
 
